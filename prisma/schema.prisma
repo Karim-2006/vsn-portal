@@ -1,0 +1,164 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password_hash String
+  role          String    // Was UserRole
+  
+  // Security fields
+  failed_attempts    Int       @default(0)
+  locked_until       DateTime?
+  two_factor_secret  String?
+  two_factor_enabled Boolean   @default(false)
+
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  
+  student       Student?
+  admin         Admin?
+  auditLogs     AuditLog[] @relation("PerformedActions")
+  
+  @@map("users")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  action      String   // CREATE, UPDATE, DELETE, LOGIN, PASSWORD_RESET
+  entity      String   // Student, User
+  entityId    String
+  details     String?  // JSON string of details
+  performedBy String
+  createdAt   DateTime @default(now())
+  
+  actor       User     @relation("PerformedActions", fields: [performedBy], references: [id])
+
+  @@map("audit_logs")
+}
+
+model Student {
+  id             String        @id @default(uuid())
+  user_id        String        @unique
+  first_name     String
+  last_name      String
+  date_of_birth  DateTime
+  guardian_name  String
+  guardian_phone String
+  player_role    String        // Was PlayerRole
+  medical_info   String?
+  photo_url      String?
+  is_active      Boolean       @default(true)
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
+  
+  user           User          @relation(fields: [user_id], references: [id])
+  attendances    Attendance[]
+  performances   Performance[]
+  feedbacks      Feedback[]
+  
+  @@map("students")
+}
+
+model Admin {
+  id          String         @id @default(uuid())
+  user_id     String         @unique
+  first_name  String
+  last_name   String
+  phone       String
+  created_at  DateTime       @default(now())
+  
+  user        User           @relation(fields: [user_id], references: [id])
+  announcements Announcement[]
+  feedbacks   Feedback[]
+  schedules   Schedule[]
+  
+  @@map("admins")
+}
+
+model Attendance {
+  id              String      @id @default(uuid())
+  student_id      String
+  attendance_date DateTime    // Was @db.Date
+  status          String      // Was AttendanceStatus
+  created_at      DateTime    @default(now())
+  
+  student         Student     @relation(fields: [student_id], references: [id])
+  
+  @@unique([student_id, attendance_date])
+  @@map("attendance")
+}
+
+model Performance {
+  id            String      @id @default(uuid())
+  student_id    String
+  match_type    String
+  runs          Int?
+  wickets       Int?
+  fitness_score Int?        // Was @db.SmallInt
+  remarks       String?
+  performance_date DateTime // Was @db.Date
+  created_at    DateTime    @default(now())
+  
+  student       Student     @relation(fields: [student_id], references: [id])
+  
+  @@map("performance")
+}
+
+model Announcement {
+  id         String      @id @default(uuid())
+  admin_id   String
+  title      String
+  content    String
+  priority   String      @default("NORMAL") // LOW, NORMAL, HIGH
+  created_at DateTime    @default(now())
+  updated_at DateTime    @updatedAt
+  
+  admin      Admin       @relation(fields: [admin_id], references: [id])
+  
+  @@index([created_at])
+  @@map("announcements")
+}
+
+model FormImport {
+  id        String   @id @default(uuid())
+  title     String
+  data      String   // JSON string of the rows
+  isVisible Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Feedback {
+  id         String      @id @default(uuid())
+  student_id String
+  admin_id   String
+  content    String
+  created_at DateTime    @default(now())
+  
+  student    Student     @relation(fields: [student_id], references: [id])
+  admin      Admin       @relation(fields: [admin_id], references: [id])
+  
+  @@map("feedback")
+}
+
+model Schedule {
+  id           String      @id @default(uuid())
+  admin_id     String
+  title        String
+  description  String?
+  schedule_date DateTime
+  type         String      // Was ScheduleType
+  created_at   DateTime    @default(now())
+  
+  admin        Admin       @relation(fields: [admin_id], references: [id])
+  
+  @@map("schedules")
+}

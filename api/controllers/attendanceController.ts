@@ -1,0 +1,52 @@
+import { type Request, type Response } from 'express';
+import prisma from '../lib/prisma.js';
+
+export const markAttendance = async (req: Request, res: Response) => {
+  try {
+    const { studentId, date, status } = req.body;
+    
+    // Upsert attendance record
+    const attendance = await prisma.attendance.upsert({
+      where: {
+        student_id_attendance_date: {
+          student_id: studentId,
+          attendance_date: new Date(date)
+        }
+      },
+      update: { status },
+      create: {
+        student_id: studentId,
+        attendance_date: new Date(date),
+        status
+      }
+    });
+    
+    res.json({ success: true, data: attendance });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed to mark attendance' });
+  }
+};
+
+export const getAttendance = async (req: Request, res: Response) => {
+  try {
+    const { studentId, dateFrom, dateTo } = req.query;
+    
+    const where: any = {};
+    if (studentId) where.student_id = studentId as string;
+    if (dateFrom || dateTo) {
+      where.attendance_date = {};
+      if (dateFrom) where.attendance_date.gte = new Date(dateFrom as string);
+      if (dateTo) where.attendance_date.lte = new Date(dateTo as string);
+    }
+
+    const attendance = await prisma.attendance.findMany({
+      where,
+      orderBy: { attendance_date: 'desc' },
+      include: { student: { select: { first_name: true, last_name: true } } }
+    });
+    
+    res.json({ success: true, data: attendance });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed to fetch attendance' });
+  }
+};
