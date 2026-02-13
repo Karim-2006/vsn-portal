@@ -15,7 +15,7 @@ Required variables:
 
 ```env
 NODE_ENV=production
-PORT=3001
+PORT=5789
 DATABASE_URL=file:./dev.db # Or your production DB URL
 JWT_SECRET=your-strong-secret-key
 ```

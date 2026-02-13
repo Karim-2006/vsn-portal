@@ -1,4 +1,4 @@
-import { type Request, type Response, type NextFunction } from 'express';
+import { type Request, type Response } from 'express';
 import logger from '../lib/logger.js';
 
 export class AppError extends Error {
@@ -14,7 +14,7 @@ export class AppError extends Error {
   }
 }
 
-export const errorHandler = (err: Error | AppError, req: Request, res: Response, next: NextFunction) => {
+export const errorHandler = (err: Error | AppError, req: Request, res: Response) => {
   if (err instanceof AppError) {
     logger.warn(`Operational Error: ${err.message}`);
     return res.status(err.statusCode).json({

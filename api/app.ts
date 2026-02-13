@@ -21,6 +21,9 @@ import attendanceRoutes from './routes/attendance.js'
 import performanceRoutes from './routes/performance.js'
 import announcementRoutes from './routes/announcements.js'
 import formRoutes from './routes/forms.js'
+import matchRoutes from './routes/matches.js'
+import publicRoutes from './routes/public.js'
+import analyticsRoutes from './routes/analytics.js'
 
 // for esm mode
 const __filename = fileURLToPath(import.meta.url)
@@ -34,6 +37,10 @@ const app: express.Application = express()
 // Serve static files from dist
 const distPath = path.join(__dirname, '../dist')
 app.use(express.static(distPath))
+
+// Serve uploaded files
+const uploadsPath = path.join(__dirname, 'uploads')
+app.use('/uploads', express.static(uploadsPath))
 
 // Security Headers
 app.use(helmet())
@@ -59,7 +66,14 @@ app.use('/api/auth', authLimiter);
 // Logging
 app.use(morganMiddleware)
 
-app.use(cors())
+// CORS Configuration
+app.use(cors({
+  origin: process.env.NODE_ENV === 'production' 
+    ? process.env.FRONTEND_URL || false 
+    : ['http://localhost:3000', 'http://localhost:5173'], // Allow both for dev flexibility
+  credentials: true
+}))
+
 app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 
@@ -72,6 +86,17 @@ app.use('/api/attendance', attendanceRoutes)
 app.use('/api/performance', performanceRoutes)
 app.use('/api/announcements', announcementRoutes)
 app.use('/api/forms', formRoutes)
+app.use('/api/matches', matchRoutes)
+app.use('/api/public', publicRoutes)
+app.use('/api/analytics', analyticsRoutes)
+
+/**
+ * Image request logging
+ */
+app.get('/uploads/*', (req: Request, res: Response, next: NextFunction) => {
+  logger.info(`Image request: ${req.method} ${req.originalUrl} from ${req.ip}`)
+  next()
+})
 /**
  * health
  */

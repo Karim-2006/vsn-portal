@@ -80,7 +80,7 @@
           </div>
         </div>
         <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p class="text-gray-500 text-sm">&copy; 2024 Sportive Platform. All rights reserved.</p>
+          <p class="text-gray-500 text-sm">&copy; 2024 Venkat Cricket Academy. All rights reserved.</p>
           <div class="flex space-x-6 mt-4 md:mt-0">
             <a href="#" class="text-gray-500 hover:text-white transition-colors"><span class="sr-only">Facebook</span>FB</a>
             <a href="#" class="text-gray-500 hover:text-white transition-colors"><span class="sr-only">Twitter</span>TW</a>

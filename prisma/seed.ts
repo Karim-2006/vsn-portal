@@ -1,6 +1,5 @@
 import prisma from '../api/lib/prisma.js';
 import bcrypt from 'bcrypt';
-import crypto from 'crypto';
 
 // Configuration
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@domain.com';
@@ -8,38 +7,6 @@ const ADMIN_FIRST_NAME = process.env.ADMIN_FIRST_NAME || 'System';
 const ADMIN_LAST_NAME = process.env.ADMIN_LAST_NAME || 'Administrator';
 const ADMIN_PHONE = process.env.ADMIN_PHONE || '000-000-0000';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Password123!';
-
-/**
- * Generates a secure random password meeting requirements:
- * - Min 12 chars
- * - Uppercase, lowercase, numbers, special chars
- * - No predictable patterns
- */
-function generateSecurePassword(length = 16): string {
-  const charset = {
-    upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-    lower: 'abcdefghijklmnopqrstuvwxyz',
-    number: '0123456789',
-    special: '!@#$%^&*()_+-=[]{}|;:,.<>?'
-  };
-
-  const allChars = Object.values(charset).join('');
-  let password = '';
-
-  // Ensure at least one character from each category
-  password += charset.upper[crypto.randomInt(charset.upper.length)];
-  password += charset.lower[crypto.randomInt(charset.lower.length)];
-  password += charset.number[crypto.randomInt(charset.number.length)];
-  password += charset.special[crypto.randomInt(charset.special.length)];
-
-  // Fill the rest randomly
-  for (let i = password.length; i < length; i++) {
-    password += allChars[crypto.randomInt(allChars.length)];
-  }
-
-  // Shuffle the password
-  return password.split('').sort(() => 0.5 - Math.random()).join('');
-}
 
 function validateEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -9,7 +9,15 @@ const StudentDashboard = () => import('@/pages/student/Dashboard.vue');
 const AdminDashboard = () => import('@/pages/admin/Dashboard.vue');
 const AdminImport = () => import('@/pages/admin/ImportData.vue');
 const AdminReports = () => import('@/pages/admin/Reports.vue');
+const AdminMatches = () => import('@/pages/admin/matches/MatchesList.vue');
+const AdminMatchDetail = () => import('@/pages/admin/matches/MatchDetail.vue');
+const MatchScoring = () => import('@/pages/admin/matches/ScoringInterface.vue');
+const AdminAttendance = () => import('@/pages/admin/Attendance.vue');
+const AdminAnnouncements = () => import('@/pages/admin/Announcements.vue');
 const PublicReports = () => import('@/pages/PublicReports.vue');
+const MatchCenter = () => import('@/pages/public/MatchCenter.vue');
+const PublicMatchDetail = () => import('@/pages/public/MatchDetail.vue');
+const TournamentStats = () => import('@/pages/public/TournamentStats.vue');
 
 const routes: RouteRecordRaw[] = [
   {
@@ -22,6 +30,39 @@ const routes: RouteRecordRaw[] = [
       bannerTag: 'Official Sports Portal',
       bannerLogo: vcaLogo,
       bannerVariant: 'hero'
+    }
+  },
+  {
+    path: '/matches',
+    name: 'public-matches',
+    component: MatchCenter,
+    meta: {
+      bannerTitle: 'Match Center',
+      bannerSubtitle: 'Follow live scores and upcoming fixtures.',
+      bannerTag: 'Tournament',
+      bannerVariant: 'hero'
+    }
+  },
+  {
+    path: '/matches/:id',
+    name: 'public-match-detail',
+    component: PublicMatchDetail,
+    meta: {
+      bannerTitle: 'Match Details',
+      bannerSubtitle: 'Full scorecard and match information.',
+      bannerTag: 'Live Coverage',
+      bannerVariant: 'page'
+    }
+  },
+  {
+    path: '/stats',
+    name: 'public-stats',
+    component: TournamentStats,
+    meta: {
+      bannerTitle: 'Tournament Stats',
+      bannerSubtitle: 'Top performers and records.',
+      bannerTag: 'Statistics',
+      bannerVariant: 'page'
     }
   },
   {
@@ -80,6 +121,31 @@ const routes: RouteRecordRaw[] = [
         path: 'reports',
         name: 'admin-reports',
         component: AdminReports
+      },
+      {
+        path: 'matches',
+        name: 'admin-matches',
+        component: AdminMatches
+      },
+      {
+        path: 'matches/:id',
+        name: 'admin-match-detail',
+        component: AdminMatchDetail
+      },
+      {
+        path: 'matches/:id/score',
+        name: 'match-scoring',
+        component: MatchScoring
+      },
+      {
+        path: 'attendance',
+        name: 'admin-attendance',
+        component: AdminAttendance
+      },
+      {
+        path: 'announcements',
+        name: 'admin-announcements',
+        component: AdminAnnouncements
       }
     ]
   }

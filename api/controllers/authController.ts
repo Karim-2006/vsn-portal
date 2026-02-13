@@ -2,6 +2,7 @@ import { type Request, type Response } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import prisma from '../lib/prisma.js';
+import logger from '../lib/logger.js';
 
 export const register = async (req: Request, res: Response) => {
     // Registration disabled
@@ -26,6 +27,7 @@ export const login = async (req: Request, res: Response) => {
 
     // Check for lockout
     if (user.locked_until && new Date() < user.locked_until) {
+      logger.warn(`Login attempt for locked account: ${email}`);
       return res.status(403).json({ 
         success: false, 
         error: `Account locked. Try again after ${user.locked_until.toLocaleTimeString()}` 
@@ -40,6 +42,7 @@ export const login = async (req: Request, res: Response) => {
       
       if (newFailedAttempts >= 5) {
         updateData.locked_until = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+        logger.warn(`Account locked due to too many failed attempts: ${email}`);
       }
 
       await prisma.user.update({
@@ -70,14 +73,16 @@ export const login = async (req: Request, res: Response) => {
       role: user.role,
       details: user.role === 'STUDENT' ? user.student : user.admin
     };
+    
+    logger.info(`User logged in successfully: ${email}`);
 
     res.json({ success: true, token, user: userData });
   } catch (error: any) {
-    console.error('Login error detailed:', {
+    logger.error('Login error:', {
         message: error.message,
         stack: error.stack,
         name: error.name
     });
-    res.status(500).json({ success: false, error: 'Login failed: ' + error.message });
+    res.status(500).json({ success: false, error: 'Login failed. Please try again later.' });
   }
 };

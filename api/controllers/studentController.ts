@@ -1,47 +1,26 @@
-import { type Request, type Response } from 'express';
-import bcrypt from 'bcrypt';
+import type { Request, Response } from 'express';
 import prisma from '../lib/prisma.js';
-import { generateSecurePassword } from '../lib/security.js';
+import bcrypt from 'bcrypt';
 
 export const getAllStudents = async (req: Request, res: Response) => {
   try {
-    const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 50;
-    const search = req.query.search as string;
-    const skip = (page - 1) * limit;
-
-    const where: any = {};
-    if (search) {
-        where.OR = [
-            { first_name: { contains: search } }, // Case insensitive usually depends on DB collation
-            { last_name: { contains: search } },
-            { guardian_name: { contains: search } }
-        ];
-    }
-
-    const [students, total] = await prisma.$transaction([
-        prisma.student.findMany({
-            where,
-            skip,
-            take: limit,
-            include: { user: { select: { email: true } } },
-            orderBy: { created_at: 'desc' }
-        }),
-        prisma.student.count({ where })
-    ]);
-
-    res.json({ 
-        success: true, 
-        data: students,
-        pagination: {
-            page,
-            limit,
-            total,
-            totalPages: Math.ceil(total / limit)
-        }
+    const students = await prisma.student.findMany({
+      include: {
+        user: {
+          select: {
+            email: true,
+            role: true,
+          },
+        },
+      },
+      orderBy: {
+        last_name: 'asc',
+      },
     });
+    res.json(students);
   } catch (error) {
-    res.status(500).json({ success: false, error: 'Failed to fetch students' });
+    console.error('Error fetching students:', error);
+    res.status(500).json({ error: 'Failed to fetch students' });
   }
 };
 
@@ -50,189 +29,137 @@ export const getStudentById = async (req: Request, res: Response) => {
     const { id } = req.params;
     const student = await prisma.student.findUnique({
       where: { id },
-      include: { user: { select: { email: true } } }
+      include: {
+        user: {
+          select: {
+            email: true,
+            role: true,
+          },
+        },
+      },
     });
-    if (!student) return res.status(404).json({ success: false, error: 'Student not found' });
-    res.json({ success: true, data: student });
-  } catch (error) {
-    res.status(500).json({ success: false, error: 'Failed to fetch student' });
-  }
-};
 
-export const createStudent = async (req: Request, res: Response) => {
-  try {
-    const { firstName, lastName, email, dateOfBirth, guardianName, guardianPhone, playerRole, medicalInfo } = req.body;
-    const adminId = req.user?.userId;
-
-    if (!adminId) {
-        return res.status(401).json({ success: false, error: 'Unauthorized' });
+    if (!student) {
+      return res.status(404).json({ error: 'Student not found' });
     }
 
-    // Check if email exists
-    const existingUser = await prisma.user.findUnique({ where: { email } });
-    if (existingUser) {
-      return res.status(400).json({ success: false, error: 'Email already in use' });
-    }
-
-    const tempPassword = generateSecurePassword();
-    const passwordHash = await bcrypt.hash(tempPassword, 10);
-
-    const result = await prisma.$transaction(async (prisma) => {
-      // Create User
-      const user = await prisma.user.create({
-        data: {
-          email,
-          password_hash: passwordHash,
-          role: 'STUDENT',
-        },
-      });
-
-      // Create Student
-      const student = await prisma.student.create({
-        data: {
-          user_id: user.id,
-          first_name: firstName,
-          last_name: lastName,
-          date_of_birth: new Date(dateOfBirth),
-          guardian_name: guardianName,
-          guardian_phone: guardianPhone,
-          player_role: playerRole,
-          medical_info: medicalInfo,
-        },
-      });
-
-      // Create Audit Log
-      await prisma.auditLog.create({
-        data: {
-          action: 'CREATE',
-          entity: 'Student',
-          entityId: student.id,
-          performedBy: adminId,
-          details: JSON.stringify({ name: `${firstName} ${lastName}`, email }),
-        }
-      });
-
-      return { student, tempPassword };
-    });
-
-    res.status(201).json({ 
-        success: true, 
-        data: result.student,
-        tempPassword: result.tempPassword, // Return one-time password
-        message: 'Student created successfully' 
-    });
-
+    res.json(student);
   } catch (error) {
-    console.error('Create student error:', error);
-    res.status(500).json({ success: false, error: 'Failed to create student' });
+    console.error('Error fetching student:', error);
+    res.status(500).json({ error: 'Failed to fetch student' });
   }
 };
 
 export const updateStudent = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { firstName, lastName, email, dateOfBirth, guardianName, guardianPhone, playerRole, medicalInfo, is_active } = req.body;
-    const adminId = req.user?.userId;
+    const updates = req.body;
 
-    if (!adminId) {
-        return res.status(401).json({ success: false, error: 'Unauthorized' });
-    }
-
-    // Find existing student
-    const existingStudent = await prisma.student.findUnique({
-        where: { id },
-        include: { user: true }
+    const student = await prisma.student.update({
+      where: { id },
+      data: updates,
     });
 
-    if (!existingStudent) {
-        return res.status(404).json({ success: false, error: 'Student not found' });
-    }
-
-    const result = await prisma.$transaction(async (prisma) => {
-        // Update User email if changed
-        if (email && email !== existingStudent.user.email) {
-             const emailExists = await prisma.user.findUnique({ where: { email } });
-             if (emailExists) throw new Error('Email already in use');
-             
-             await prisma.user.update({
-                 where: { id: existingStudent.user_id },
-                 data: { email }
-             });
-        }
-
-        // Update Student
-        const student = await prisma.student.update({
-            where: { id },
-            data: {
-                first_name: firstName,
-                last_name: lastName,
-                date_of_birth: dateOfBirth ? new Date(dateOfBirth) : undefined,
-                guardian_name: guardianName,
-                guardian_phone: guardianPhone,
-                player_role: playerRole,
-                medical_info: medicalInfo,
-                is_active: is_active
-            }
-        });
-
-        // Audit Log
-        await prisma.auditLog.create({
-            data: {
-                action: 'UPDATE',
-                entity: 'Student',
-                entityId: id,
-                performedBy: adminId,
-                details: JSON.stringify({ changes: req.body }),
-            }
-        });
-
-        return student;
-    });
-
-    res.json({ success: true, data: result });
-  } catch (error: any) {
-    console.error('Update student error:', error);
-    res.status(500).json({ success: false, error: error.message || 'Failed to update student' });
+    res.json(student);
+  } catch (error) {
+    console.error('Error updating student:', error);
+    res.status(500).json({ error: 'Failed to update student' });
   }
 };
 
 export const deleteStudent = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const adminId = req.user?.userId;
 
-    if (!adminId) {
-        return res.status(401).json({ success: false, error: 'Unauthorized' });
-    }
-    
-    const student = await prisma.student.findUnique({ where: { id } });
-    if (!student) return res.status(404).json({ success: false, error: 'Student not found' });
-
-    await prisma.$transaction(async (prisma) => {
-        // Audit Log before delete
-        await prisma.auditLog.create({
-            data: {
-                action: 'DELETE',
-                entity: 'Student',
-                entityId: id,
-                performedBy: adminId,
-                details: JSON.stringify({ name: `${student.first_name} ${student.last_name}`, userId: student.user_id }),
-            }
-        });
-
-        // Delete Student (Cascading deletes might be needed for related records if not set in DB)
-        // Manually delete related if needed, or rely on Schema
-        await prisma.attendance.deleteMany({ where: { student_id: id } });
-        await prisma.performance.deleteMany({ where: { student_id: id } });
-        // Feedback?
-        
-        await prisma.student.delete({ where: { id } });
-        await prisma.user.delete({ where: { id: student.user_id } });
+    // Get student to find user_id
+    const student = await prisma.student.findUnique({
+      where: { id },
+      select: { user_id: true },
     });
 
-    res.json({ success: true, message: 'Student deleted successfully' });
+    if (!student) {
+      return res.status(404).json({ error: 'Student not found' });
+    }
+
+    // Delete student and user in transaction
+    await prisma.$transaction([
+      prisma.student.delete({ where: { id } }),
+      prisma.user.delete({ where: { id: student.user_id } }),
+    ]);
+
+    res.json({ message: 'Student deleted successfully' });
   } catch (error) {
-    console.error('Delete student error:', error);
-    res.status(500).json({ success: false, error: 'Failed to delete student' });
+    console.error('Error deleting student:', error);
+    res.status(500).json({ error: 'Failed to delete student' });
+  }
+};
+
+export const bulkImportStudents = async (req: Request, res: Response) => {
+  try {
+    const { students } = req.body;
+    // @ts-ignore - user property added by auth middleware
+    const adminId = req.user?.userId;
+
+    if (!Array.isArray(students)) {
+        return res.status(400).json({ success: false, error: 'Invalid data format. Expected array of students.' });
+    }
+
+    const results = {
+      success: 0,
+      failed: 0,
+      errors: [] as any[]
+    };
+
+    for (const [index, s] of students.entries()) {
+        try {
+             if (!s.email || !s.firstName || !s.lastName) {
+                 throw new Error(`Row ${index + 1}: Missing required fields (email, firstName, lastName)`);
+             }
+
+             // Normalize email
+             const email = s.email.toLowerCase().trim();
+
+             const existing = await prisma.user.findUnique({ where: { email } });
+             if (existing) {
+                 throw new Error(`Row ${index + 1}: Email ${email} already exists`);
+             }
+
+             const tempPassword = 'ChangeMe123!';
+             const passwordHash = await bcrypt.hash(tempPassword, 10);
+
+             await prisma.$transaction(async (tx) => {
+                 const user = await tx.user.create({
+                     data: {
+                         email,
+                         password_hash: passwordHash,
+                         role: 'STUDENT'
+                     }
+                 });
+
+                 await tx.student.create({
+                     data: {
+                         user_id: user.id,
+                         first_name: s.firstName,
+                         last_name: s.lastName,
+                         date_of_birth: s.dateOfBirth ? new Date(s.dateOfBirth) : new Date(),
+                         guardian_name: s.guardianName,
+                         guardian_phone: s.guardianPhone,
+                         player_role: s.role || 'BATSMAN',
+                        medical_info: s.medicalInfo
+                    }
+                 });
+             });
+             results.success++;
+        } catch (e: any) {
+            results.failed++;
+            results.errors.push(e.message);
+        }
+    }
+    
+    res.json({ success: true, data: results });
+
+  } catch (error) {
+     console.error('Bulk import error:', error);
+     res.status(500).json({ success: false, error: 'Bulk import failed' });
   }
 };

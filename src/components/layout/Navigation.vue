@@ -19,9 +19,7 @@
         <div class="hidden md:block">
           <div class="ml-10 flex items-baseline space-x-8">
             <router-link to="/" class="nav-link" active-class="active">Home</router-link>
-            <router-link v-if="authStore.isAdmin" to="/reports" class="nav-link" active-class="active">Reports</router-link>
-            <router-link to="/student/dashboard" class="nav-link" active-class="active">Student</router-link>
-            <router-link to="/admin/dashboard" class="nav-link" active-class="active">Admin</router-link>
+            <router-link v-if="authStore.user?.role === 'STUDENT'" to="/student/dashboard" class="nav-link" active-class="active">Dashboard</router-link>
           </div>
         </div>
 
@@ -71,7 +69,7 @@
       <div v-show="isOpen" class="md:hidden bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shadow-xl">
         <div class="px-4 pt-2 pb-6 space-y-2">
           <router-link to="/" class="mobile-nav-link" active-class="active" @click="isOpen = false">Home</router-link>
-          <router-link to="/student/dashboard" class="mobile-nav-link" active-class="active" @click="isOpen = false">Student</router-link>
+          <router-link v-if="authStore.user?.role === 'STUDENT'" to="/student/dashboard" class="mobile-nav-link" active-class="active" @click="isOpen = false">Dashboard</router-link>
           
           <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
             <input type="text" placeholder="Search..." class="w-full bg-slate-100 dark:bg-slate-800 text-sm rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary-500 mb-4" />

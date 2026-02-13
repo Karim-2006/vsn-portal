@@ -49,7 +49,7 @@ export const useAuthStore = defineStore('auth', () => {
         setUser(data.user);
         return { success: true };
       }
-      return { success: false, error: data.error };
+      return { success: false, error: data.error, details: data.details };
     } catch (error) {
       return { success: false, error: 'Login failed' };
     }

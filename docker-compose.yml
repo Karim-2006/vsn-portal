@@ -4,10 +4,10 @@ services:
   app:
     build: .
     ports:
-      - "3001:3001"
+      - "5789:5789"
     environment:
       - NODE_ENV=production
-      - PORT=3001
+      - PORT=5789
       # Ensure these are set in your environment or .env file
       - DATABASE_URL=${DATABASE_URL:-file:./dev.db}
       - JWT_SECRET=${JWT_SECRET:-change-this-secret-in-production}

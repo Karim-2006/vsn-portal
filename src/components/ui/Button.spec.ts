@@ -29,7 +29,7 @@ describe('Button Component', () => {
         variant: 'secondary'
       }
     });
-    expect(wrapper.classes()).toContain('bg-sports-secondary');
+    expect(wrapper.classes()).toContain('bg-slate-800');
   });
 
   it('is disabled when disabled prop is true', () => {

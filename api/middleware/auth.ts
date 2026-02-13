@@ -32,11 +32,15 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
   });
 };
 
-export const requireRole = (role: string) => {
+export const authorize = (roles: string[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.user || req.user.role !== role) {
+    if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({ success: false, error: 'Insufficient permissions' });
     }
     next();
   };
+};
+
+export const requireRole = (role: string) => {
+  return authorize([role]);
 };

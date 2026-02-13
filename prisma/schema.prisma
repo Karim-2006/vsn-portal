@@ -63,9 +63,106 @@ model Student {
   attendances    Attendance[]
   performances   Performance[]
   feedbacks      Feedback[]
+  match_squads   MatchSquad[]
+  
+  // Cricket specific stats (can be calculated but good to cache or have base stats)
+  batting_style  String?   // Right-hand bat, Left-hand bat
+  bowling_style  String?   // Right-arm fast, Right-arm spin, etc.
   
   @@map("students")
 }
+
+model Match {
+  id          String   @id @default(uuid())
+  date        DateTime
+  venue       String
+  match_type  String   // T20, ODI, Test
+  status      String   // SCHEDULED, LIVE, COMPLETED, ABANDONED
+  
+  home_team_name String
+  away_team_name String
+  
+  toss_winner    String?
+  toss_decision  String? // BAT, BOWL
+  
+  winner         String?
+  margin         String?
+  
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  innings        Inning[]
+  squads         MatchSquad[] // Players selected for this match
+  
+  @@map("matches")
+}
+
+model MatchSquad {
+  id        String @id @default(uuid())
+  match_id  String
+  student_id String
+  team_side String // "HOME" or "AWAY"
+  is_captain Boolean @default(false)
+  is_wicket_keeper Boolean @default(false)
+  
+  match     Match   @relation(fields: [match_id], references: [id])
+  player    Student @relation(fields: [student_id], references: [id])
+  
+  @@map("match_squads")
+}
+
+model Inning {
+  id        String   @id @default(uuid())
+  match_id  String
+  team_side String   // "HOME" or "AWAY"
+  inning_number Int  // 1, 2
+  
+  total_runs Int @default(0)
+  wickets    Int @default(0)
+  overs      Float @default(0.0)
+  
+  match      Match    @relation(fields: [match_id], references: [id])
+  overs_data Over[]
+  
+  @@map("innings")
+}
+
+model Over {
+  id        String @id @default(uuid())
+  inning_id String
+  over_number Int
+  bowler_name String // Store name for simplicity or link to student if strict
+  
+  inning    Inning @relation(fields: [inning_id], references: [id])
+  balls     Ball[]
+  
+  @@map("overs")
+}
+
+model Ball {
+  id        String @id @default(uuid())
+  over_id   String
+  ball_number Int 
+  
+  batsman_name     String 
+  non_striker_name String 
+  bowler_name      String 
+  
+  runs_scored    Int @default(0)
+  extras         Int @default(0)
+  extra_type     String? // WIDE, NO_BALL, BYE, LEG_BYE
+  
+  is_wicket      Boolean @default(false)
+  wicket_type    String? // BOWLED, CAUGHT, LBW, RUN_OUT, STUMPED
+  dismissed_player_name String?
+  
+  commentary     String?
+  
+  over      Over @relation(fields: [over_id], references: [id])
+  
+  @@map("balls")
+}
+
 
 model Admin {
   id          String         @id @default(uuid())
@@ -117,7 +214,8 @@ model Announcement {
   admin_id   String
   title      String
   content    String
-  priority   String      @default("NORMAL") // LOW, NORMAL, HIGH
+  priority   String      @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  target_audience String @default("ALL") // ALL, STUDENTS, PARENTS
   created_at DateTime    @default(now())
   updated_at DateTime    @updatedAt
   

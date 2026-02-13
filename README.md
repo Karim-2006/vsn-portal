@@ -75,8 +75,8 @@ A comprehensive, full-stack management system designed for the Venkat Cricket Ac
     ```bash
     npm run dev
     ```
-    *   **Frontend**: http://localhost:5173
-    *   **Backend API**: http://localhost:3001
+    *   **Frontend**: http://localhost:3000
+    *   **Backend API**: http://localhost:5789
 
 ### 🔑 Default Admin Credentials
 Use these credentials to log in to the Admin Dashboard:
