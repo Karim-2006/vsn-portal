@@ -63,6 +63,14 @@ const authLimiter = rateLimit({
 });
 app.use('/api/auth', authLimiter);
 
+const publicLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  limit: 60, // 60 requests per minute per IP
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+});
+app.use('/api/public', publicLimiter);
+
 // Logging
 app.use(morganMiddleware)
 
@@ -90,13 +98,6 @@ app.use('/api/matches', matchRoutes)
 app.use('/api/public', publicRoutes)
 app.use('/api/analytics', analyticsRoutes)
 
-/**
- * Image request logging
- */
-app.get('/uploads/*', (req: Request, res: Response, next: NextFunction) => {
-  logger.info(`Image request: ${req.method} ${req.originalUrl} from ${req.ip}`)
-  next()
-})
 /**
  * health
  */
