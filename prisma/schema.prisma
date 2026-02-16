@@ -105,9 +105,9 @@ model MatchSquad {
   is_captain Boolean @default(false)
   is_wicket_keeper Boolean @default(false)
   
-  match     Match   @relation(fields: [match_id], references: [id])
+  match     Match   @relation(fields: [match_id], references: [id], onDelete: Cascade)
   player    Student @relation(fields: [student_id], references: [id])
-  
+
   @@map("match_squads")
 }
 
@@ -121,9 +121,9 @@ model Inning {
   wickets    Int @default(0)
   overs      Float @default(0.0)
   
-  match      Match    @relation(fields: [match_id], references: [id])
+  match      Match    @relation(fields: [match_id], references: [id], onDelete: Cascade)
   overs_data Over[]
-  
+
   @@map("innings")
 }
 
@@ -133,9 +133,9 @@ model Over {
   over_number Int
   bowler_name String // Store name for simplicity or link to student if strict
   
-  inning    Inning @relation(fields: [inning_id], references: [id])
+  inning    Inning @relation(fields: [inning_id], references: [id], onDelete: Cascade)
   balls     Ball[]
-  
+
   @@map("overs")
 }
 
@@ -158,8 +158,8 @@ model Ball {
   
   commentary     String?
   
-  over      Over @relation(fields: [over_id], references: [id])
-  
+  over      Over @relation(fields: [over_id], references: [id], onDelete: Cascade)
+
   @@map("balls")
 }
 
