@@ -157,7 +157,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useApi } from '@/composables/useApi';
 import Modal from '@/components/ui/Modal.vue';
@@ -194,9 +194,9 @@ const fetchMatch = async () => {
 
 const fetchStudents = async () => {
     isLoadingStudents.value = true;
-    const res = await api.get(`/students?limit=100&search=${studentSearch.value}`);
-    if (res.success) {
-        students.value = res.data;
+    const res = await api.get(`/students?limit=100&search=${encodeURIComponent(studentSearch.value)}`);
+    if (res.success && res.data) {
+        students.value = Array.isArray(res.data) ? res.data : res.data;
     }
     isLoadingStudents.value = false;
 };

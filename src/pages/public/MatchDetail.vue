@@ -96,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useApi } from '@/composables/useApi';
 
@@ -126,11 +126,20 @@ const getMatchResult = () => {
     return 'Match in progress';
 };
 
+let pollInterval: ReturnType<typeof setInterval> | null = null;
+
 const fetchMatch = async () => {
   try {
     const res = await api.get(`/public/matches/${route.params.id}`);
     if (res.success) {
       match.value = res.data;
+      if (match.value?.status === 'LIVE' && !pollInterval) {
+        pollInterval = setInterval(fetchMatch, 30000);
+      }
+      if (match.value?.status !== 'LIVE' && pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
     }
   } catch (e) {
     console.error('Error fetching match', e);
@@ -139,11 +148,12 @@ const fetchMatch = async () => {
   }
 };
 
-onMounted(() => {
-  fetchMatch();
-  // Poll if live
-  if (match.value?.status === 'LIVE') {
-      setInterval(fetchMatch, 30000);
+onMounted(fetchMatch);
+
+onUnmounted(() => {
+  if (pollInterval) {
+    clearInterval(pollInterval);
+    pollInterval = null;
   }
 });
 </script>

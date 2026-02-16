@@ -227,8 +227,10 @@ const fetchMatch = async () => {
 
 const submitBall = async () => {
     const payload = { ...form.value };
-    // Validation cleanup
-    if (!payload.extra_type) delete (payload as any).extra_type;
+    // Validation cleanup — omit empty strings so backend receives undefined
+    if (!payload.extra_type || payload.extra_type === '') {
+        delete (payload as any).extra_type;
+    }
     if (!payload.is_wicket) delete (payload as any).wicket_type;
     
     // Auto calculate extras if type selected but runs 0

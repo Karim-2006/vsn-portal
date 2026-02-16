@@ -85,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useApi } from '@/composables/useApi';
 
 const api = useApi();
@@ -136,9 +136,17 @@ const fetchMatches = async () => {
   }
 };
 
+let pollInterval: ReturnType<typeof setInterval> | null = null;
+
 onMounted(() => {
   fetchMatches();
-  // Poll for live updates every 30 seconds
-  setInterval(fetchMatches, 30000);
+  pollInterval = setInterval(fetchMatches, 30000);
+});
+
+onUnmounted(() => {
+  if (pollInterval) {
+    clearInterval(pollInterval);
+    pollInterval = null;
+  }
 });
 </script>
