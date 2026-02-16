@@ -77,12 +77,16 @@ export const createMatch = async (req: Request, res: Response) => {
 export const updateMatch = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const updateData = req.body;
-    
-    // Convert date string to Date object if present
-    if (updateData.date) {
-      updateData.date = new Date(updateData.date);
-    }
+    const { date, venue, status, toss_winner, toss_decision, winner, margin } = req.body;
+
+    const updateData: Record<string, any> = {};
+    if (date !== undefined) updateData.date = new Date(date);
+    if (venue !== undefined) updateData.venue = venue;
+    if (status !== undefined) updateData.status = status;
+    if (toss_winner !== undefined) updateData.toss_winner = toss_winner;
+    if (toss_decision !== undefined) updateData.toss_decision = toss_decision;
+    if (winner !== undefined) updateData.winner = winner;
+    if (margin !== undefined) updateData.margin = margin;
 
     const match = await prisma.match.update({
       where: { id },
@@ -173,14 +177,8 @@ export const recordBall = async (req: Request, res: Response) => {
     }
 
     // 4. Validate Impossible Scores (Basic Sanity Check)
-    if (runs_scored === 5 || runs_scored > 6) {
-        // 5 runs is extremely rare (overthrows), >6 is impossible in one ball off bat normally.
-        // Allowing 6. Warn on 5? Strict validation requested.
-        // Let's block 5 off bat if no overthrows flag (which we don't have).
-        // User requested "prevents invalid score entries (like 5 runs)".
-        if (runs_scored === 5) {
-             return res.status(400).json({ success: false, error: "Invalid runs scored (5 runs is not a standard score)" });
-        }
+    if (runs_scored > 6 || runs_scored === 5) {
+      return res.status(400).json({ success: false, error: `Invalid runs scored (${runs_scored} is not a standard score off bat)` });
     }
 
     // 5. Powerplay Logic (Information only for now, could enforce fielding restrictions if we tracked fielders)
@@ -279,7 +277,7 @@ export const recordBall = async (req: Request, res: Response) => {
             });
         });
         
-        const oversBowled = Math.floor(legalBalls / 6) + (legalBalls % 6) / 10; // 0.1, 0.2 format
+        const oversBowled = parseFloat((Math.floor(legalBalls / 6) + (legalBalls % 6) * 0.1).toFixed(1));
         
         await prisma.inning.update({
             where: { id: inning.id },
