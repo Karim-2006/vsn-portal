@@ -13,6 +13,9 @@ RUN npm run build
 # Stage 2: Production image
 FROM node:20-alpine
 
+# Install OpenSSL for Prisma engine compatibility
+RUN apk add --no-cache openssl
+
 WORKDIR /app
 
 COPY package.json package-lock.json ./
