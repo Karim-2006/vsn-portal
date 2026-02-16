@@ -51,7 +51,6 @@
     "@types/supertest": "^6.0.3",
     "@typescript-eslint/eslint-plugin": "^7.0.1",
     "@typescript-eslint/parser": "^7.0.1",
-    "@vercel/node": "^5.5.26",
     "@vitejs/plugin-vue": "^6.0.3",
     "@vue/runtime-dom": "^3.4.15",
     "@vue/test-utils": "^2.4.6",

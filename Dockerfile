@@ -17,11 +17,9 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 
-# Install production dependencies
-RUN npm ci --only=production --legacy-peer-deps
-
-# Install tsx globally to run the TypeScript backend
-RUN npm install -g tsx
+# Install production dependencies + prisma CLI for generate
+RUN npm ci --only=production --legacy-peer-deps && \
+    npm install -g tsx prisma
 
 # Copy built frontend
 COPY --from=builder /app/dist ./dist
@@ -32,10 +30,10 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/scripts ./scripts
 
 # Generate Prisma Client
-RUN npx prisma generate
+RUN prisma generate
 
 # Expose port
-EXPOSE 3001
+EXPOSE 5789
 
 # Set environment to production
 ENV NODE_ENV=production
