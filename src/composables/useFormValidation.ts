@@ -6,7 +6,6 @@ export function useFormValidation<T extends z.ZodType<any, any>>(schema: T) {
   const isSubmitting = ref(false);
 
   const validate = (data: unknown): boolean => {
-    errors.email = ''; // clear specific fields or clear all
     Object.keys(errors).forEach(key => delete errors[key]);
     
     try {
