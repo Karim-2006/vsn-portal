@@ -32,6 +32,9 @@ COPY --from=builder /app/scripts ./scripts
 # Generate Prisma Client
 RUN prisma generate
 
+# Create logs directory and set permissions
+RUN mkdir -p /app/logs && chown -R node:node /app
+
 # Expose port
 EXPOSE 5789
 
