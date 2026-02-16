@@ -19,7 +19,7 @@ COPY package.json package-lock.json ./
 
 # Install production dependencies + prisma CLI for generate
 RUN npm ci --only=production --legacy-peer-deps && \
-    npm install -g tsx prisma
+    npm install -g tsx prisma@5
 
 # Copy built frontend
 COPY --from=builder /app/dist ./dist
