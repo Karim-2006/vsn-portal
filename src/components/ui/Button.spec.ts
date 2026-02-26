@@ -1,14 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { createPinia, setActivePinia } from 'pinia';
-import Button from '@/components/ui/Button.vue';
+import Button from './Button.vue';
 
-describe('Button Component', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia());
-  });
-
-  it('renders correctly', () => {
+describe('Button', () => {
+  it('renders slot content', () => {
     const wrapper = mount(Button, {
       slots: {
         default: 'Click Me'
@@ -17,28 +12,38 @@ describe('Button Component', () => {
     expect(wrapper.text()).toContain('Click Me');
   });
 
-  it('emits click event when clicked', async () => {
+  it('emits click event', async () => {
     const wrapper = mount(Button);
     await wrapper.trigger('click');
     expect(wrapper.emitted()).toHaveProperty('click');
   });
 
-  it('applies correct classes for variants', () => {
-    const wrapper = mount(Button, {
-      props: {
-        variant: 'secondary'
-      }
-    });
-    expect(wrapper.classes()).toContain('bg-slate-800');
-  });
-
-  it('is disabled when disabled prop is true', () => {
+  it('does not emit click when disabled', async () => {
     const wrapper = mount(Button, {
       props: {
         disabled: true
       }
     });
-    expect(wrapper.attributes('disabled')).toBeDefined();
-    expect(wrapper.classes()).toContain('opacity-50');
+    await wrapper.trigger('click');
+    expect(wrapper.emitted('click')).toBeFalsy();
+  });
+
+  it('does not emit click when loading', async () => {
+    const wrapper = mount(Button, {
+      props: {
+        loading: true
+      }
+    });
+    await wrapper.trigger('click');
+    expect(wrapper.emitted('click')).toBeFalsy();
+  });
+
+  it('applies variant classes', () => {
+    const wrapper = mount(Button, {
+      props: {
+        variant: 'danger'
+      }
+    });
+    expect(wrapper.classes()).toContain('bg-red-600');
   });
 });

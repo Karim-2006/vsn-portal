@@ -1,99 +1,109 @@
 
 <template>
-  <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-semibold text-gray-900">Announcements</h1>
-      <button 
-        @click="showCreateModal = true"
-        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none"
-      >
-        New Announcement
-      </button>
+  <div class="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <div>
+        <h1 class="text-4xl font-black text-vcawarm-900 dark:text-white tracking-tight">Announcements</h1>
+        <p class="text-vcawarm-500 dark:text-vcawarm-400 mt-2 font-medium">
+          Broadcast important updates and alerts to the student community.
+        </p>
+      </div>
+      <Button variant="primary" @click="showCreateModal = true" size="lg" class="shadow-xl shadow-brand-orange/20">
+        <template #icon-left><Megaphone class="w-5 h-5" /></template>
+        New Broadcast
+      </Button>
     </div>
 
     <!-- Announcements List -->
-    <div class="bg-white shadow overflow-hidden sm:rounded-md">
-      <ul role="list" class="divide-y divide-gray-200">
-        <li v-for="item in announcements" :key="item.id">
-          <div class="px-4 py-4 sm:px-6">
-            <div class="flex items-center justify-between">
-              <p class="text-sm font-medium text-indigo-600 truncate">{{ item.title }}</p>
-              <div class="ml-2 flex-shrink-0 flex">
-                <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                  {{ item.priority }}
-                </p>
-              </div>
+    <div class="grid grid-cols-1 gap-6">
+      <Card v-for="item in announcements" :key="item.id" class="group/ann">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="flex-1 space-y-3">
+            <div class="flex items-center space-x-3">
+              <span :class="[
+                getPriorityClass(item.priority),
+                'px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest rounded-full border shadow-sm'
+              ]">
+                {{ item.priority }}
+              </span>
+              <span class="text-[10px] font-black text-vcawarm-400 uppercase tracking-widest bg-vcawarm-50 dark:bg-vcawarm-800 px-2 py-0.5 rounded border border-vcawarm-100 dark:border-vcawarm-700">
+                To: {{ item.target_audience }}
+              </span>
             </div>
-            <div class="mt-2 sm:flex sm:justify-between">
-              <div class="sm:flex">
-                <p class="flex items-center text-sm text-gray-500">
-                  {{ item.content }}
-                </p>
-              </div>
-              <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
-                <p>
-                  Posted on {{ formatDate(item.created_at) }}
-                </p>
-                <button @click="deleteAnnouncement(item.id)" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
-              </div>
+            <h3 class="text-xl font-black text-vcawarm-900 dark:text-white group-hover/ann:text-brand-orange transition-colors">{{ item.title }}</h3>
+            <p class="text-vcawarm-600 dark:text-vcawarm-400 font-medium leading-relaxed">
+              {{ item.content }}
+            </p>
+          </div>
+          <div class="flex flex-col items-end justify-between min-h-full">
+            <div class="flex items-center space-x-2 opacity-0 group-hover/ann:opacity-100 transition-opacity">
+              <button @click="deleteAnnouncement(item.id)" class="p-2 text-vcawarm-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all">
+                <Trash2 class="h-5 w-5" />
+              </button>
+            </div>
+            <div class="mt-4 flex items-center text-[11px] font-bold text-vcawarm-400 uppercase tracking-wider">
+              <Calendar class="h-3.5 w-3.5 mr-2" />
+              Posted {{ formatDate(item.created_at) }}
             </div>
           </div>
-        </li>
-        <li v-if="announcements.length === 0" class="px-4 py-4 text-center text-gray-500">
-            No announcements found.
-        </li>
-      </ul>
+        </div>
+      </Card>
+
+      <div v-if="announcements.length === 0" class="flex flex-col items-center justify-center py-24 bg-white dark:bg-vcawarm-900 rounded-3xl border-2 border-dashed border-vcawarm-200 dark:border-vcawarm-800">
+         <div class="p-6 bg-vcawarm-50 dark:bg-vcawarm-800 rounded-full mb-6">
+           <BellOff class="h-16 w-16 text-vcawarm-300" />
+         </div>
+         <h3 class="text-xl font-black text-vcawarm-900 dark:text-white tracking-tight">Silence in the Air</h3>
+         <p class="text-vcawarm-500 mt-2 font-medium">Broadcast your first message to the team.</p>
+         <Button variant="outline" class="mt-8" @click="showCreateModal = true">Send Announcement</Button>
+      </div>
     </div>
 
     <!-- Create Modal -->
-    <div v-if="showCreateModal" class="fixed z-10 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" @click="showCreateModal = false"></div>
-
-        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-        <div class="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
-          <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">Create Announcement</h3>
-            <div class="mt-4 space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Title</label>
-                    <input v-model="form.title" type="text" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Content</label>
-                    <textarea v-model="form.content" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Priority</label>
-                    <select v-model="form.priority" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                        <option value="LOW">Low</option>
-                        <option value="MEDIUM">Medium</option>
-                        <option value="HIGH">High</option>
-                        <option value="URGENT">Urgent</option>
+    <Modal :show="showCreateModal" @close="showCreateModal = false" title="Create Announcement">
+      <template #content>
+        <div class="p-6">
+          <form @submit.prevent="createAnnouncement" class="space-y-6">
+              <div class="space-y-2">
+                  <label class="text-xs font-black uppercase tracking-widest text-vcawarm-500">Subject</label>
+                  <input v-model="form.title" type="text" placeholder="Announcement Title" class="w-full bg-vcawarm-50 dark:bg-vcawarm-900 border border-vcawarm-200 dark:border-vcawarm-800 rounded-xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-brand-yellow/30 outline-none transition-all" required />
+              </div>
+              <div class="space-y-2">
+                  <label class="text-xs font-black uppercase tracking-widest text-vcawarm-500">Message Content</label>
+                  <textarea v-model="form.content" rows="4" placeholder="What's happening?" class="w-full bg-vcawarm-50 dark:bg-vcawarm-900 border border-vcawarm-200 dark:border-vcawarm-800 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-brand-yellow/30 outline-none resize-none" required></textarea>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="text-xs font-black uppercase tracking-widest text-vcawarm-500">Urgency Level</label>
+                    <select v-model="form.priority" class="w-full bg-vcawarm-50 dark:bg-vcawarm-900 border border-vcawarm-200 dark:border-vcawarm-800 rounded-xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-brand-yellow/30 outline-none cursor-pointer">
+                        <option value="LOW">Normal Info</option>
+                        <option value="MEDIUM">Important</option>
+                        <option value="HIGH">High Priority</option>
+                        <option value="URGENT">Urgent Action Required</option>
                     </select>
                 </div>
-                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Target Audience</label>
-                    <select v-model="form.target_audience" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                        <option value="ALL">All</option>
-                        <option value="STUDENTS">Students Only</option>
-                        <option value="PARENTS">Parents Only</option>
+                 <div class="space-y-2">
+                    <label class="text-xs font-black uppercase tracking-widest text-vcawarm-500">Target Audience</label>
+                    <select v-model="form.target_audience" class="w-full bg-vcawarm-50 dark:bg-vcawarm-900 border border-vcawarm-200 dark:border-vcawarm-800 rounded-xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-brand-yellow/30 outline-none cursor-pointer">
+                        <option value="ALL">Everyone</option>
+                        <option value="STUDENTS">Athletes Only</option>
+                        <option value="PARENTS">Guardians Only</option>
                     </select>
                 </div>
-            </div>
-          </div>
-          <div class="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
-            <button @click="createAnnouncement" type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none sm:col-start-2 sm:text-sm">
-              Create
-            </button>
-            <button @click="showCreateModal = false" type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:col-start-1 sm:text-sm">
-              Cancel
-            </button>
-          </div>
+              </div>
+          </form>
         </div>
-      </div>
-    </div>
+      </template>
+      <template #footer>
+        <div class="flex justify-end space-x-4 p-4 bg-vcawarm-50/50 dark:bg-vcawarm-900/50 rounded-b-2xl">
+           <Button variant="ghost" @click="showCreateModal = false" class="font-bold">Discard</Button>
+           <Button variant="primary" @click="createAnnouncement" class="min-w-[140px]">
+              Publish Now
+           </Button>
+        </div>
+      </template>
+    </Modal>
   </div>
 </template>
 
@@ -101,6 +111,16 @@
 import { ref, onMounted } from 'vue';
 import { useApi } from '@/composables/useApi';
 import { format } from 'date-fns';
+import { 
+  Megaphone, 
+  Trash2, 
+  Calendar, 
+  BellOff, 
+  AlertCircle 
+} from 'lucide-vue-next';
+import Button from '@/components/ui/Button.vue';
+import Card from '@/components/ui/Card.vue';
+import Modal from '@/components/ui/Modal.vue';
 
 const api = useApi();
 const showCreateModal = ref(false);
@@ -114,6 +134,14 @@ const form = ref({
 
 const formatDate = (date: string) => format(new Date(date), 'MMM d, yyyy h:mm a');
 
+const getPriorityClass = (priority: string) => {
+  switch (priority) {
+    case 'URGENT': return 'bg-rose-50 text-rose-700 border-rose-100 dark:bg-rose-900/30 dark:text-rose-400 dark:border-rose-800';
+    case 'HIGH': return 'bg-orange-50 text-orange-700 border-orange-100 dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-800';
+    case 'MEDIUM': return 'bg-brand-yellow/10 text-brand-orange border-brand-yellow/30';
+    default: return 'bg-vcawarm-50 text-vcawarm-600 border-vcawarm-100';
+  }
+};
 const fetchAnnouncements = async () => {
     const res = await api.get('/announcements');
     if (res.success) {

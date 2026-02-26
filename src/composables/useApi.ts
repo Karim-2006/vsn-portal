@@ -4,6 +4,7 @@ interface ApiResponse<T = any> {
   success: boolean;
   data?: T;
   error?: string;
+  [key: string]: any;
 }
 
 export function useApi() {

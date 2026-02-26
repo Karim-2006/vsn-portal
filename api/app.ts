@@ -9,11 +9,13 @@ import express, {
 } from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import compression from 'compression'
 import rateLimit from 'express-rate-limit'
 import path from 'path'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import morganMiddleware from './middleware/logger.js'
+import { requestId } from './middleware/requestId.js'
 import logger from './lib/logger.js'
 import authRoutes from './routes/auth.js'
 import studentRoutes from './routes/students.js'
@@ -24,6 +26,8 @@ import formRoutes from './routes/forms.js'
 import matchRoutes from './routes/matches.js'
 import publicRoutes from './routes/public.js'
 import analyticsRoutes from './routes/analytics.js'
+import dashboardRoutes from './routes/dashboard.js'
+import searchRoutes from './routes/search.js'
 
 // for esm mode
 const __filename = fileURLToPath(import.meta.url)
@@ -34,6 +38,9 @@ dotenv.config()
 
 const app: express.Application = express()
 
+// Request ID
+app.use(requestId)
+
 // Serve static files from dist
 const distPath = path.join(__dirname, '../dist')
 app.use(express.static(distPath))
@@ -43,7 +50,30 @@ const uploadsPath = path.join(__dirname, 'uploads')
 app.use('/uploads', express.static(uploadsPath))
 
 // Security Headers
-app.use(helmet())
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", "data:", "blob:"],
+      connectSrc: ["'self'"],
+      fontSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      mediaSrc: ["'self'"],
+      frameSrc: ["'none'"],
+    },
+  },
+  crossOriginEmbedderPolicy: false,
+}))
+
+// Compression
+app.use(compression())
+
+// Health Check Endpoint
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() })
+})
 
 // Rate Limiting
 const limiter = rateLimit({
@@ -75,11 +105,23 @@ app.use('/api/public', publicLimiter);
 app.use(morganMiddleware)
 
 // CORS Configuration
+const allowedOrigins = process.env.NODE_ENV === 'production' 
+  ? [process.env.FRONTEND_URL].filter(Boolean) as string[]
+  : ['http://localhost:3000', 'http://localhost:5173'];
+
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' 
-    ? process.env.FRONTEND_URL || false 
-    : ['http://localhost:3000', 'http://localhost:5173'], // Allow both for dev flexibility
-  credentials: true
+  origin: (origin, callback) => {
+    // allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) === -1) {
+      const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
+      return callback(new Error(msg), false);
+    }
+    return callback(null, true);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }))
 
 app.use(express.json({ limit: '10mb' }))
@@ -97,6 +139,8 @@ app.use('/api/forms', formRoutes)
 app.use('/api/matches', matchRoutes)
 app.use('/api/public', publicRoutes)
 app.use('/api/analytics', analyticsRoutes)
+app.use('/api/dashboard', dashboardRoutes)
+app.use('/api/search', searchRoutes)
 
 /**
  * health

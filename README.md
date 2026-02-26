@@ -1,6 +1,6 @@
-# Venkat Cricket Academy (VCA) Portal
+# Sports Academy Portal
 
-A comprehensive, full-stack management system designed for the Venkat Cricket Academy to streamline operations, track athlete performance, and manage administrative tasks efficiently.
+A comprehensive, full-stack management system designed for sports academies to streamline operations, track athlete performance, and manage administrative tasks efficiently.
 
 ## 🚀 Features
 

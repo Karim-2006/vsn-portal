@@ -18,124 +18,93 @@
 
     <!-- Sidebar Container -->
     <div 
+      class="fixed inset-y-0 left-0 z-50 bg-vcawarm-900 text-vcawarm-300 shadow-2xl transition-all duration-300 ease-in-out border-r border-vcawarm-800 flex flex-col"
       :class="[
-        'fixed inset-y-0 left-0 z-50 bg-slate-900 text-white shadow-xl transition-all duration-300 ease-in-out border-r border-slate-800',
         isMobileOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0',
         isDesktopCollapsed ? 'lg:w-20' : 'lg:w-64'
       ]"
     >
-      <div class="flex flex-col h-full">
-        <!-- Logo / Brand -->
-        <div class="flex items-center h-16 px-4 bg-slate-950/50 border-b border-slate-800" :class="isDesktopCollapsed ? 'justify-center' : 'justify-between'">
-          <div class="flex items-center overflow-hidden whitespace-nowrap">
-            <div class="h-8 w-8 rounded bg-primary-600 flex items-center justify-center flex-shrink-0">
-               <span class="font-bold text-lg">V</span>
-            </div>
-            <transition name="fade">
-              <span v-if="!isDesktopCollapsed" class="ml-3 text-xl font-bold tracking-wider text-white">
-                VCA ADMIN
-              </span>
-            </transition>
+      <!-- Logo / Brand -->
+      <div class="flex items-center h-20 px-6 bg-vcawarm-950/50 border-b border-vcawarm-800 shrink-0" :class="isDesktopCollapsed ? 'justify-center' : 'justify-between'">
+        <div class="flex items-center overflow-hidden whitespace-nowrap min-w-0">
+          <div class="bg-brand-yellow p-1.5 rounded-lg flex-shrink-0">
+            <span class="h-6 w-6 flex items-center justify-center font-bold text-vcawarm-900">A</span>
           </div>
+          <transition name="fade">
+            <span v-if="!isDesktopCollapsed" class="ml-3 text-xl font-bold tracking-tight text-white truncate">
+              PORTAL <span class="text-brand-yellow">ADMIN</span>
+            </span>
+          </transition>
+        </div>
+        
+        <!-- Mobile Close Button -->
+        <button 
+          v-if="isMobileOpen" 
+          @click="$emit('closeMobile')"
+          class="lg:hidden text-vcawarm-400 hover:text-white p-2 rounded-lg hover:bg-vcawarm-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-yellow"
+        >
+          <X class="h-6 w-6" />
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto custom-scrollbar">
+        <router-link 
+          v-for="item in navigation" 
+          :key="item.name" 
+          :to="item.href" 
+          class="group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 relative mb-1"
+          :class="[
+            $route.path.startsWith(item.href) 
+              ? 'bg-brand-orange text-white shadow-lg shadow-brand-orange/20' 
+              : 'text-vcawarm-400 hover:bg-vcawarm-800 hover:text-white',
+            isDesktopCollapsed ? 'justify-center px-2' : ''
+          ]"
+          @click="$emit('closeMobile')"
+        >
+          <component 
+            :is="item.icon" 
+            class="h-5 w-5 flex-shrink-0 transition-colors duration-200" 
+            :class="[ 
+              $route.path.startsWith(item.href) ? 'text-white' : 'text-vcawarm-400 group-hover:text-white',
+              isDesktopCollapsed ? '' : 'mr-4'
+            ]"
+          />
           
-          <!-- Mobile Close Button -->
-          <button 
-            v-if="isMobileOpen" 
-            @click="$emit('closeMobile')"
-            class="lg:hidden text-slate-400 hover:text-white p-1 rounded-md hover:bg-slate-800 transition-colors"
+          <transition name="fade">
+            <span v-if="!isDesktopCollapsed" class="whitespace-nowrap">{{ item.name }}</span>
+          </transition>
+          
+          <!-- Tooltip for collapsed mode -->
+          <div 
+            v-if="isDesktopCollapsed" 
+            class="absolute left-full ml-4 px-3 py-1.5 bg-vcawarm-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 whitespace-nowrap shadow-2xl border border-vcawarm-700"
           >
-            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
+            {{ item.name }}
+          </div>
+        </router-link>
+      </nav>
 
-        <!-- User Profile Summary (Desktop Collapsible) -->
-        <div class="border-b border-slate-800 overflow-hidden transition-all duration-300">
-           <div 
-             class="flex items-center transition-all duration-300"
-             :class="isDesktopCollapsed ? 'p-2 justify-center' : 'px-4 py-4'"
-           >
-              <div class="h-10 w-10 rounded-full bg-slate-700 ring-2 ring-slate-600 flex items-center justify-center text-sm font-bold flex-shrink-0 relative">
-                  AD
-                  <span class="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-green-400 ring-2 ring-slate-900"></span>
-              </div>
-              <transition name="fade">
-                <div v-if="!isDesktopCollapsed" class="ml-3 min-w-0">
-                    <p class="text-sm font-medium text-white truncate">Administrator</p>
-                    <p class="text-xs text-slate-400 truncate">admin@vca.com</p>
-                </div>
-              </transition>
-           </div>
-        </div>
-
-        <!-- Navigation -->
-        <nav class="flex-1 mt-4 px-4 space-y-1 overflow-y-auto custom-scrollbar">
-          <router-link 
-            v-for="item in navigation" 
-            :key="item.name" 
-            :to="item.href" 
-            active-class="bg-primary-600 text-white shadow-lg shadow-primary-900/20"
-            class="group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all duration-200 relative"
+      <!-- Bottom Actions -->
+      <div class="p-4 border-t border-vcawarm-800 shrink-0 bg-vcawarm-900/50">
+         <!-- Collapse Toggle (Desktop only) -->
+         <button 
+            @click="$emit('toggleCollapse')"
+            class="hidden lg:flex w-full items-center px-4 py-2.5 text-sm font-medium text-vcawarm-400 rounded-xl hover:bg-vcawarm-800 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-brand-yellow"
             :class="isDesktopCollapsed ? 'justify-center' : ''"
-            @click="$emit('closeMobile')"
-            :title="isDesktopCollapsed ? item.name : ''"
-          >
-            <component 
-              :is="item.icon" 
-              class="h-5 w-5 flex-shrink-0 transition-colors duration-200" 
-              :class="[ 
-                $route.path === item.href ? 'text-white' : 'text-slate-400 group-hover:text-white',
-                isDesktopCollapsed ? '' : 'mr-3'
-              ]"
-            />
+            :title="isDesktopCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'"
+         >
+            <component :is="isDesktopCollapsed ? ChevronRight : ChevronLeft" class="h-5 w-5" :class="isDesktopCollapsed ? '' : 'mr-4'" />
             <transition name="fade">
-              <span v-if="!isDesktopCollapsed" class="whitespace-nowrap">{{ item.name }}</span>
+              <span v-if="!isDesktopCollapsed">Collapse Menu</span>
             </transition>
-            
-            <!-- Tooltip for collapsed mode -->
-            <div v-if="isDesktopCollapsed" class="absolute left-full ml-2 px-2 py-1 bg-slate-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 whitespace-nowrap shadow-lg">
-              {{ item.name }}
-            </div>
-          </router-link>
-        </nav>
-
-        <!-- Bottom Actions -->
-        <div class="p-4 border-t border-slate-800 space-y-2">
-           <!-- Collapse Toggle (Desktop only) -->
-           <button 
-              @click="$emit('toggleCollapse')"
-              class="hidden lg:flex w-full items-center px-3 py-2 text-sm font-medium text-slate-400 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
-              :class="isDesktopCollapsed ? 'justify-center' : ''"
-              :title="isDesktopCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'"
-           >
-              <component :is="isDesktopCollapsed ? ChevronRight : ChevronLeft" class="h-5 w-5" :class="isDesktopCollapsed ? '' : 'mr-3'" />
-              <transition name="fade">
-                <span v-if="!isDesktopCollapsed">Collapse</span>
-              </transition>
-           </button>
-
-           <!-- Logout -->
-           <button 
-              @click="logout"
-              class="flex items-center w-full px-3 py-2 text-sm font-medium text-red-400 rounded-lg hover:bg-red-900/20 hover:text-red-300 transition-colors"
-              :class="isDesktopCollapsed ? 'justify-center' : ''"
-              :title="isDesktopCollapsed ? 'Sign Out' : ''"
-           >
-              <LogOut class="h-5 w-5" :class="isDesktopCollapsed ? '' : 'mr-3'" />
-              <transition name="fade">
-                <span v-if="!isDesktopCollapsed">Sign Out</span>
-              </transition>
-          </button>
-        </div>
+         </button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
 import { 
   LayoutDashboard, 
   Upload, 
@@ -143,9 +112,10 @@ import {
   Trophy,
   CalendarCheck,
   Megaphone,
-  LogOut,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Users,
+  X
 } from 'lucide-vue-next';
 
 defineProps<{
@@ -155,45 +125,41 @@ defineProps<{
 
 defineEmits(['closeMobile', 'toggleCollapse']);
 
-const router = useRouter();
-const authStore = useAuthStore();
-
 const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+  { name: 'Students', href: '/admin/students', icon: Users },
   { name: 'Matches', href: '/admin/matches', icon: Trophy },
   { name: 'Attendance', href: '/admin/attendance', icon: CalendarCheck },
   { name: 'Announcements', href: '/admin/announcements', icon: Megaphone },
   { name: 'Import Data', href: '/admin/import', icon: Upload },
   { name: 'Reports', href: '/admin/reports', icon: FileText },
 ];
-
-const logout = () => {
-  authStore.logout();
-  router.push('/login');
-};
 </script>
 
 <style scoped>
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s ease, width 0s linear 0.2s; /* delay width change */
+  transition: opacity 0.2s ease;
 }
 
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
-  width: 0;
   display: none;
 }
 
+/* Custom Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(30, 41, 59, 0.5); 
+  background: transparent; 
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.8); 
+  background: rgba(148, 163, 184, 0.2); 
   border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4); 
 }
 </style>

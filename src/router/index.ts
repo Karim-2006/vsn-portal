@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import vcaLogo from '@/assets/vca-logo.png';
+const defaultLogo = 'https://image2url.com/r2/default/images/1772018784176-784a2c0f-e1bc-40df-a05f-4ca4d01705c3.png';
 
 // Lazy load components
 const HomePage = () => import('@/pages/HomePage.vue');
@@ -12,6 +12,7 @@ const AdminReports = () => import('@/pages/admin/Reports.vue');
 const AdminMatches = () => import('@/pages/admin/matches/MatchesList.vue');
 const AdminMatchDetail = () => import('@/pages/admin/matches/MatchDetail.vue');
 const MatchScoring = () => import('@/pages/admin/matches/ScoringInterface.vue');
+const AdminStudents = () => import('@/pages/admin/Students.vue');
 const AdminAttendance = () => import('@/pages/admin/Attendance.vue');
 const AdminAnnouncements = () => import('@/pages/admin/Announcements.vue');
 const PublicReports = () => import('@/pages/PublicReports.vue');
@@ -25,10 +26,10 @@ const routes: RouteRecordRaw[] = [
     name: 'home',
     component: HomePage,
     meta: {
-      bannerTitle: 'VENKAT CRICKET <br/> ACADEMY',
+      bannerTitle: 'SPORTS <br/> ACADEMY',
       bannerSubtitle: 'Experience the thrill of competition. Join the elite community of athletes and push beyond your limits.',
       bannerTag: 'Official Sports Portal',
-      bannerLogo: vcaLogo,
+      bannerLogo: defaultLogo,
       bannerVariant: 'hero'
     }
   },
@@ -126,6 +127,11 @@ const routes: RouteRecordRaw[] = [
         path: 'matches',
         name: 'admin-matches',
         component: AdminMatches
+      },
+      {
+        path: 'students',
+        name: 'admin-students',
+        component: AdminStudents
       },
       {
         path: 'matches/:id',

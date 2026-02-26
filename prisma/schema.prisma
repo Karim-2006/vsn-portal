@@ -1,6 +1,7 @@
 // This is your Prisma schema file
 generator client {
   provider = "prisma-client-js"
+  output   = "../api/generated/client"
 }
 
 datasource db {
@@ -185,11 +186,16 @@ model Attendance {
   student_id      String
   attendance_date DateTime    // Was @db.Date
   status          String      // Was AttendanceStatus
+  session_type    String      @default("TRAINING") // TRAINING, MATCH, SPECIAL_EVENT
+  remarks         String?
+  check_in_time   DateTime?
+  check_out_time  DateTime?
   created_at      DateTime    @default(now())
+  updated_at      DateTime    @updatedAt
   
   student         Student     @relation(fields: [student_id], references: [id])
   
-  @@unique([student_id, attendance_date])
+  @@unique([student_id, attendance_date, session_type])
   @@map("attendance")
 }
 

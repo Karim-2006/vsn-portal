@@ -1,49 +1,50 @@
 <template>
-  <div class="min-h-screen bg-slate-50 dark:bg-slate-900 flex font-sans text-slate-900 dark:text-slate-100">
+  <div class="min-h-screen bg-vcawarm-50 dark:bg-vcawarm-950 font-sans text-vcawarm-900 dark:text-vcawarm-50 overflow-x-hidden">
     <!-- Sidebar -->
     <AdminSidebar 
-      :is-mobile-open="mobileSidebarOpen" 
-      :is-desktop-collapsed="desktopSidebarCollapsed"
-      @close-mobile="mobileSidebarOpen = false"
-      @toggle-collapse="desktopSidebarCollapsed = !desktopSidebarCollapsed"
+      :is-mobile-open="isMobileOpen"
+      :is-desktop-collapsed="isDesktopCollapsed"
+      @close-mobile="isMobileOpen = false"
+      @toggle-collapse="isDesktopCollapsed = !isDesktopCollapsed"
     />
-    
-    <!-- Main Content Wrapper -->
+
+    <!-- Main Content Area -->
     <div 
-      class="flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out"
-      :class="[desktopSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64']"
+      class="flex flex-col min-h-screen transition-all duration-300 ease-in-out"
+      :class="[
+        isDesktopCollapsed ? 'lg:ml-20' : 'lg:ml-64'
+      ]"
     >
       <!-- Header -->
       <AdminHeader 
-        @toggle-mobile-sidebar="mobileSidebarOpen = !mobileSidebarOpen" 
+        @toggle-mobile-sidebar="isMobileOpen = !isMobileOpen"
       />
-      
+
       <!-- Main Content -->
-      <main class="flex-1 py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <!-- Fade transition for route changes -->
+      <main class="flex-1 py-6 px-4 sm:px-6 lg:px-8 w-full max-w-[1440px] mx-auto transition-all duration-500">
         <router-view v-slot="{ Component }">
           <transition 
-            enter-active-class="transition ease-out duration-200"
-            enter-from-class="transform opacity-0 scale-95"
-            enter-to-class="transform opacity-100 scale-100"
-            leave-active-class="transition ease-in duration-150"
-            leave-from-class="transform opacity-100 scale-100"
-            leave-to-class="transform opacity-0 scale-95"
+            name="page"
             mode="out-in"
           >
             <component :is="Component" />
           </transition>
         </router-view>
       </main>
+
+      <!-- Footer -->
+      <footer class="py-6 px-4 sm:px-6 lg:px-8 border-t border-vcawarm-200 dark:border-vcawarm-800 text-center text-sm text-vcawarm-500">
+        &copy; {{ new Date().getFullYear() }} Admin Dashboard. Built for performance and accessibility.
+      </footer>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import AdminSidebar from './AdminSidebar.vue';
 import AdminHeader from './AdminHeader.vue';
+import AdminSidebar from './AdminSidebar.vue';
 
-const mobileSidebarOpen = ref(false);
-const desktopSidebarCollapsed = ref(false);
+const isMobileOpen = ref(false);
+const isDesktopCollapsed = ref(false);
 </script>

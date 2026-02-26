@@ -24,11 +24,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --only=production --legacy-peer-deps && \
     npm install -g tsx prisma@5
 
-# Copy built frontend
+# Copy built frontend and backend
 COPY --from=builder /app/dist ./dist
-
-# Copy backend source
-COPY --from=builder /app/api ./api
+COPY --from=builder /app/dist-api ./dist-api
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/scripts ./scripts
 
@@ -41,11 +39,15 @@ RUN mkdir -p /app/logs && chown -R node:node /app
 # Expose port
 EXPOSE 5789
 
+# Healthcheck
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD wget --quiet --tries=1 --spider http://localhost:5789/health || exit 1
+
 # Set environment to production
 ENV NODE_ENV=production
 
 # Use non-root user for security
 USER node
 
-# Start the server
-CMD ["tsx", "api/server.ts"]
+# Start the server using the compiled JS
+CMD ["node", "dist-api/server.js"]

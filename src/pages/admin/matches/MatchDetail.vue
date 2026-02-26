@@ -88,66 +88,70 @@
     </div>
     
     <!-- Add Player Modal -->
-    <Modal :show="showSquadModal" @close="showSquadModal = false">
-        <h3 class="text-lg font-medium text-gray-900 mb-4">Add Player to {{ targetTeam === 'HOME' ? match.home_team_name : match.away_team_name }}</h3>
+    <Modal :show="showSquadModal" @close="showSquadModal = false" :title="'Add Player to ' + (targetTeam === 'HOME' ? match.home_team_name : match.away_team_name)">
+        <template #content>
+            <div class="p-6">
+                <div class="mb-4">
+                    <input 
+                        v-model="studentSearch" 
+                        type="text" 
+                        placeholder="Search students..." 
+                        class="w-full border border-gray-300 rounded-md shadow-sm p-2"
+                        @input="searchStudents"
+                    />
+                </div>
+                
+                <div class="max-h-60 overflow-y-auto border border-gray-200 rounded-md mb-4">
+                    <div v-if="isLoadingStudents" class="p-4 text-center text-gray-500">Loading...</div>
+                    <ul v-else class="divide-y divide-gray-200">
+                        <li 
+                            v-for="student in availableStudents" 
+                            :key="student.id" 
+                            class="p-3 hover:bg-gray-50 cursor-pointer flex justify-between items-center"
+                            @click="selectStudent(student)"
+                            :class="{'bg-indigo-50': selectedStudent?.id === student.id}"
+                        >
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">{{ student.first_name }} {{ student.last_name }}</p>
+                                <p class="text-xs text-gray-500">{{ student.player_role }}</p>
+                            </div>
+                            <div v-if="selectedStudent?.id === student.id" class="text-indigo-600">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                            </div>
+                        </li>
+                         <li v-if="availableStudents.length === 0" class="p-4 text-center text-gray-500 text-sm">
+                            No students found.
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="flex space-x-4 mb-4">
+                    <label class="flex items-center space-x-2">
+                        <input v-model="isCaptain" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                        <span class="text-sm text-gray-700">Captain</span>
+                    </label>
+                    <label class="flex items-center space-x-2">
+                        <input v-model="isWicketKeeper" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                        <span class="text-sm text-gray-700">Wicket Keeper</span>
+                    </label>
+                </div>
+            </div>
+        </template>
         
-        <div class="mb-4">
-            <input 
-                v-model="studentSearch" 
-                type="text" 
-                placeholder="Search students..." 
-                class="w-full border border-gray-300 rounded-md shadow-sm p-2"
-                @input="searchStudents"
-            />
-        </div>
-        
-        <div class="max-h-60 overflow-y-auto border border-gray-200 rounded-md mb-4">
-            <div v-if="isLoadingStudents" class="p-4 text-center text-gray-500">Loading...</div>
-            <ul v-else class="divide-y divide-gray-200">
-                <li 
-                    v-for="student in availableStudents" 
-                    :key="student.id" 
-                    class="p-3 hover:bg-gray-50 cursor-pointer flex justify-between items-center"
-                    @click="selectStudent(student)"
-                    :class="{'bg-indigo-50': selectedStudent?.id === student.id}"
+        <template #footer>
+            <div class="flex justify-end space-x-3">
+                <button @click="showSquadModal = false" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300">Cancel</button>
+                <button 
+                    @click="addPlayerToSquad" 
+                    :disabled="!selectedStudent"
+                    class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50"
                 >
-                    <div>
-                        <p class="text-sm font-medium text-gray-900">{{ student.first_name }} {{ student.last_name }}</p>
-                        <p class="text-xs text-gray-500">{{ student.player_role }}</p>
-                    </div>
-                    <div v-if="selectedStudent?.id === student.id" class="text-indigo-600">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                        </svg>
-                    </div>
-                </li>
-                 <li v-if="availableStudents.length === 0" class="p-4 text-center text-gray-500 text-sm">
-                    No students found.
-                </li>
-            </ul>
-        </div>
-        
-        <div class="flex space-x-4 mb-4">
-            <label class="flex items-center space-x-2">
-                <input v-model="isCaptain" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" />
-                <span class="text-sm text-gray-700">Captain</span>
-            </label>
-            <label class="flex items-center space-x-2">
-                <input v-model="isWicketKeeper" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" />
-                <span class="text-sm text-gray-700">Wicket Keeper</span>
-            </label>
-        </div>
-        
-        <div class="flex justify-end space-x-3">
-            <button @click="showSquadModal = false" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300">Cancel</button>
-            <button 
-                @click="addPlayerToSquad" 
-                :disabled="!selectedStudent"
-                class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50"
-            >
-                Add Player
-            </button>
-        </div>
+                    Add Player
+                </button>
+            </div>
+        </template>
     </Modal>
 
   </div>

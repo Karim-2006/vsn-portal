@@ -4,37 +4,61 @@ export default {
   darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,ts,vue}"],
   theme: {
+    screens: {
+      'xs': '320px',
+      'sm': '640px',
+      'md': '768px',
+      'lg': '1024px',
+      'xl': '1280px',
+      '2xl': '1440px',
+    },
     container: {
       center: true,
       padding: '2rem',
-      screens: {
-        '2xl': '1400px',
-      },
     },
     extend: {
       colors: {
+        vcawarm: {
+          50: '#FAFAF9',
+          100: '#F5F5F4',
+          200: '#E7E5E4',
+          300: '#D6D3D1',
+          400: '#A8A29E',
+          500: '#78716C',
+          600: '#57534E',
+          700: '#44403C',
+          800: '#292524',
+          900: '#1C1917',
+          950: '#0C0A09',
+        },
+        brand: {
+          yellow: '#FBBF24',
+          orange: '#F97316',
+          accent: '#F59E0B',
+          'accent-hover': '#D97706',
+        },
         primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
-          950: '#082f49',
+          50: '#fffbeb',
+          100: '#fef3c7',
+          200: '#fde68a',
+          300: '#fcd34d',
+          400: '#fbbf24',
+          500: '#f59e0b',
+          600: '#d97706',
+          700: '#b45309',
+          800: '#92400e',
+          900: '#78350f',
+          950: '#451a03',
         },
         sports: {
-          primary: '#0f172a', // Slate 900
-          secondary: '#3b82f6', // Blue 500
+          primary: '#1c1917', // Warm Stone 900
+          secondary: '#f59e0b', // Amber 500
           accent: '#f97316', // Orange 500
-          success: '#22c55e', // Green 500
+          success: '#10b981', // Emerald 500
           danger: '#ef4444', // Red 500
-          warning: '#eab308', // Yellow 500
-          info: '#06b6d4', // Cyan 500
-          neutral: '#f8fafc', // Slate 50
+          warning: '#fbbf24', // Amber 400
+          info: '#0ea5e9', // Sky 500
+          neutral: '#fafaf9', // Stone 50
         }
       },
       fontFamily: {

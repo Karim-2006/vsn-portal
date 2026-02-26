@@ -7,11 +7,14 @@ const stream: StreamOptions = {
 
 const skip = () => {
   const env = process.env.NODE_ENV || 'development';
-  return env !== 'development';
+  // Don't skip in production to ensure we have logs for all requests
+  return false;
 };
 
+morgan.token('id', (req: any) => req.id);
+
 const morganMiddleware = morgan(
-  ':method :url :status :res[content-length] - :response-time ms',
+  ':id :method :url :status :res[content-length] - :response-time ms',
   { stream, skip }
 );
 
