@@ -17,6 +17,7 @@
     >
       <!-- Header -->
       <AdminHeader 
+        :is-sidebar-collapsed="isDesktopCollapsed"
         @toggle-mobile-sidebar="isMobileOpen = !isMobileOpen"
       />
 
