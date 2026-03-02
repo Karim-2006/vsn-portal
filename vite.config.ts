@@ -21,7 +21,7 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://localhost:5789',
+        target: 'http://localhost:5790',
         changeOrigin: true,
         secure: false,
         configure: (proxy, _options) => {
@@ -37,7 +37,7 @@ export default defineConfig({
         },
       },
       '/uploads': {
-        target: 'http://localhost:5789',
+        target: 'http://localhost:5790',
         changeOrigin: true,
       }
     }
