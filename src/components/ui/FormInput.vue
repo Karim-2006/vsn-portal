@@ -18,6 +18,7 @@
         :disabled="disabled"
         :required="required"
         :placeholder="placeholder"
+        :autocomplete="autocomplete"
         :aria-invalid="!!error"
         :aria-describedby="error ? `${id}-error` : undefined"
         class="block w-full rounded-lg border-0 py-2 text-slate-900 shadow-sm ring-1 ring-inset placeholder:text-gray-400 focus:ring-2 focus:ring-inset sm:text-sm sm:leading-6 px-3 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm transition-all duration-200"
@@ -52,6 +53,7 @@ interface Props {
   error?: string;
   type?: string;
   placeholder?: string;
+  autocomplete?: string;
   required?: boolean;
   disabled?: boolean;
   containerClass?: string;
@@ -59,6 +61,7 @@ interface Props {
 
 withDefaults(defineProps<Props>(), {
   type: 'text',
+  autocomplete: 'off',
   required: false,
   disabled: false,
   containerClass: ''

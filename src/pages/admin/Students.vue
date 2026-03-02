@@ -301,10 +301,10 @@
             <div class="space-y-4">
               <h3 class="text-sm font-black text-vcawarm-900 dark:text-white uppercase tracking-wider border-b border-vcawarm-100 dark:border-vcawarm-800 pb-2">Personal Info</h3>
               <div class="grid grid-cols-2 gap-4">
-                <FormInput id="first_name" v-model="form.first_name" label="First Name" required placeholder="John" />
-                <FormInput id="last_name" v-model="form.last_name" label="Last Name" required placeholder="Doe" />
+                <FormInput id="first_name" v-model="form.first_name" label="First Name" required placeholder="John" autocomplete="given-name" />
+                <FormInput id="last_name" v-model="form.last_name" label="Last Name" required placeholder="Doe" autocomplete="family-name" />
               </div>
-              <FormInput id="email" v-model="form.email" label="Email Address" type="email" required placeholder="john.doe@example.com" />
+              <FormInput id="email" v-model="form.email" label="Email Address" type="email" required placeholder="john.doe@example.com" autocomplete="email" />
               <FormInput id="dob" v-model="form.date_of_birth" label="Date of Birth" type="date" required />
               <div class="space-y-1.5">
                 <label class="text-[11px] font-black text-vcawarm-500 uppercase tracking-wider">Player Position</label>
@@ -319,8 +319,8 @@
             
             <div class="space-y-4">
               <h3 class="text-sm font-black text-vcawarm-900 dark:text-white uppercase tracking-wider border-b border-vcawarm-100 dark:border-vcawarm-800 pb-2">Guardian & Support</h3>
-              <FormInput id="guardian_name" v-model="form.guardian_name" label="Guardian Name" required placeholder="Jane Doe" />
-              <FormInput id="guardian_phone" v-model="form.guardian_phone" label="Guardian Phone" required placeholder="+1 (555) 000-0000" />
+              <FormInput id="guardian_name" v-model="form.guardian_name" label="Guardian Name" required placeholder="Jane Doe" autocomplete="name" />
+              <FormInput id="guardian_phone" v-model="form.guardian_phone" label="Guardian Phone" required placeholder="+1 (555) 000-0000" autocomplete="tel" />
               <div class="space-y-1.5">
                 <label class="text-[11px] font-black text-vcawarm-500 uppercase tracking-wider">Medical Information</label>
                 <textarea 

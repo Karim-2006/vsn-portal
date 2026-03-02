@@ -16,12 +16,13 @@
           v-model="form.email"
           :error="errors.email"
           placeholder="you@example.com"
+          autocomplete="email"
           required
           @blur="validateField('email', form)"
         />
 
-        <div>
-          <div class="flex items-center justify-between mb-1">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
             <label for="password" class="block text-sm font-medium leading-6 text-slate-900 dark:text-slate-300">Password</label>
             <div class="text-sm">
               <a href="#" class="font-semibold text-primary-600 hover:text-primary-500">Forgot password?</a>
@@ -33,6 +34,7 @@
             v-model="form.password"
             :error="errors.password"
             placeholder="••••••••"
+            autocomplete="current-password"
             required
             @blur="validateField('password', form)"
           />
