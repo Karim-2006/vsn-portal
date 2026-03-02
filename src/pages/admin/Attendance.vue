@@ -48,9 +48,50 @@
                     <input 
                         type="text" 
                         v-model="searchQuery" 
+                        @input="handleSearchInput"
+                        @focus="showSuggestions = true"
                         placeholder="Search students..." 
                         class="block w-full pl-10 sm:text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
                     />
+                    
+                    <!-- Search Suggestions -->
+                    <div v-if="showSuggestions && (isSearching || searchSuggestions.length > 0)" 
+                         class="absolute z-10 mt-1 w-full bg-white dark:bg-slate-800 shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm border border-gray-200 dark:border-slate-700"
+                         v-click-outside="() => showSuggestions = false">
+                        <div v-if="isSearching" class="px-4 py-2 text-sm text-gray-500 dark:text-gray-400 italic">
+                            Searching...
+                        </div>
+                        <template v-else>
+                            <div v-for="suggestion in searchSuggestions" 
+                                 :key="suggestion.id"
+                                 @click="selectSuggestion(suggestion)"
+                                 class="cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-indigo-600 hover:text-white group transition-colors">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-6 w-6 mr-2">
+                                        <img v-if="suggestion.photo_url" :src="suggestion.photo_url" class="h-6 w-6 rounded-full object-cover" />
+                                        <div v-else class="h-6 w-6 rounded-full bg-indigo-100 flex items-center justify-center text-[10px] text-indigo-600 font-bold">
+                                            {{ suggestion.first_name[0] }}{{ suggestion.last_name[0] }}
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="font-medium block truncate">{{ suggestion.full_name }}</span>
+                                        <span class="text-[10px] text-gray-500 group-hover:text-indigo-200 truncate">
+                                            ID: {{ suggestion.id.slice(0, 8) }} | {{ suggestion.player_role }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <span v-if="suggestion.attendance_status" 
+                                      :class="[
+                                          suggestion.attendance_status === 'PRESENT' ? 'text-green-600 group-hover:text-green-200' : 
+                                          suggestion.attendance_status === 'ABSENT' ? 'text-red-600 group-hover:text-red-200' : 
+                                          'text-blue-600 group-hover:text-blue-200',
+                                          'absolute inset-y-0 right-0 flex items-center pr-4 text-[10px] font-bold uppercase'
+                                      ]">
+                                    {{ suggestion.attendance_status[0] }}
+                                </span>
+                            </div>
+                        </template>
+                    </div>
                 </div>
                 <select v-model="filterStatus" class="block w-32 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md dark:bg-slate-800 dark:border-slate-700 dark:text-white">
                     <option value="ALL">All Status</option>
@@ -236,12 +277,84 @@ import {
 const api = useApi();
 const loading = ref(true);
 const isSaving = ref(false);
+const isSearching = ref(false);
+const showSuggestions = ref(false);
+const searchSuggestions = ref<any[]>([]);
 const students = ref<any[]>([]);
 const attendanceMap = ref<Record<string, any>>({});
 const selectedDate = ref(format(new Date(), 'yyyy-MM-dd'));
 const sessionType = ref('TRAINING');
 const searchQuery = ref('');
 const filterStatus = ref('ALL');
+const searchTimeout = ref<any>(null);
+
+// Click outside directive implementation
+const vClickOutside = {
+    mounted(el: any, binding: any) {
+        el.clickOutsideEvent = (event: any) => {
+            if (!(el === event.target || el.contains(event.target))) {
+                binding.value(event);
+            }
+        };
+        document.addEventListener('click', el.clickOutsideEvent);
+    },
+    unmounted(el: any) {
+        document.removeEventListener('click', el.clickOutsideEvent);
+    },
+};
+
+// Handle search input with debounce
+const handleSearchInput = () => {
+    if (searchTimeout.value) clearTimeout(searchTimeout.value);
+    
+    if (searchQuery.value.length < 1) {
+        searchSuggestions.value = [];
+        return;
+    }
+
+    showSuggestions.value = true;
+    searchTimeout.value = setTimeout(async () => {
+        isSearching.value = true;
+        try {
+            const res = await api.get(`/attendance/search-students?q=${encodeURIComponent(searchQuery.value)}&date=${selectedDate.value}&sessionType=${sessionType.value}`);
+            if (res.success) {
+                searchSuggestions.value = res.data;
+            }
+        } catch (e) {
+            console.error('Search failed', e);
+        } finally {
+            isSearching.value = false;
+        }
+    }, 300); // 300ms debounce
+};
+
+const selectSuggestion = (suggestion: any) => {
+    searchQuery.value = suggestion.full_name;
+    showSuggestions.value = false;
+    
+    // If student not in current list, we might want to add them or just highlight
+    // Since we're filtering locally, if they aren't in `students`, they won't show up.
+    // Let's ensure they are in the list.
+    const exists = students.value.find(s => s.id === suggestion.id);
+    if (!exists) {
+        students.value.push({
+            id: suggestion.id,
+            first_name: suggestion.first_name,
+            last_name: suggestion.last_name,
+            player_role: suggestion.player_role,
+            photo_url: suggestion.photo_url
+        });
+    }
+    
+    // Update attendance map if status was returned
+    if (suggestion.attendance_status) {
+        attendanceMap.value[suggestion.id] = {
+            ...attendanceMap.value[suggestion.id],
+            status: suggestion.attendance_status,
+            id: suggestion.attendance_id
+        };
+    }
+};
 const showEditModal = ref(false);
 const editingStudent = ref<any>(null);
 const editingRecord = ref({

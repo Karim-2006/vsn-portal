@@ -70,6 +70,8 @@ model Student {
   batting_style  String?   // Right-hand bat, Left-hand bat
   bowling_style  String?   // Right-arm fast, Right-arm spin, etc.
   
+  @@index([first_name])
+  @@index([last_name])
   @@map("students")
 }
 

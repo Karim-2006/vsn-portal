@@ -7,7 +7,6 @@ const HomePage = () => import('@/pages/HomePage.vue');
 const LoginPage = () => import('@/pages/LoginPage.vue');
 const StudentDashboard = () => import('@/pages/student/Dashboard.vue');
 const AdminDashboard = () => import('@/pages/admin/Dashboard.vue');
-const AdminImport = () => import('@/pages/admin/ImportData.vue');
 const AdminReports = () => import('@/pages/admin/Reports.vue');
 const AdminMatches = () => import('@/pages/admin/matches/MatchesList.vue');
 const AdminMatchDetail = () => import('@/pages/admin/matches/MatchDetail.vue');
@@ -114,11 +113,6 @@ const routes: RouteRecordRaw[] = [
         component: AdminDashboard
       },
       {
-        path: 'import',
-        name: 'admin-import',
-        component: AdminImport
-      },
-      {
         path: 'reports',
         name: 'admin-reports',
         component: AdminReports
@@ -162,8 +156,13 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
+  
+  // Handle page reload: if we have a token but no user yet, initialize
+  if (authStore.token && !authStore.user && authStore.isInitializing) {
+    await authStore.initialize();
+  }
   
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next('/login');

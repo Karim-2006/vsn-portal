@@ -35,17 +35,10 @@
            <input 
              type="text" 
              placeholder="Search dashboard..." 
-             class="block w-full pl-10 pr-4 py-2 border border-vcawarm-200 dark:border-vcawarm-700 rounded-xl leading-5 bg-vcawarm-50 dark:bg-vcawarm-900 text-vcawarm-900 dark:text-vcawarm-100 placeholder-vcawarm-400 focus:outline-none focus:bg-white dark:focus:bg-vcawarm-800 focus:ring-2 focus:ring-brand-yellow/30 focus:border-brand-yellow sm:text-sm transition-all duration-300 w-64 lg:w-80"
+             class="block pl-10 pr-4 py-2 border border-vcawarm-200 dark:border-vcawarm-700 rounded-xl leading-5 bg-vcawarm-50 dark:bg-vcawarm-900 text-vcawarm-900 dark:text-vcawarm-100 placeholder-vcawarm-400 focus:outline-none focus:bg-white dark:focus:bg-vcawarm-800 focus:ring-2 focus:ring-brand-yellow/30 focus:border-brand-yellow sm:text-sm transition-all duration-300 w-64 lg:w-80"
            />
         </div>
 
-        <!-- Notifications -->
-        <button class="relative p-2.5 rounded-xl text-vcawarm-500 hover:text-brand-orange hover:bg-vcawarm-100 dark:hover:bg-vcawarm-800 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-yellow group">
-          <span class="sr-only">View notifications</span>
-          <Bell class="h-5.5 w-5.5 transition-transform group-hover:rotate-12" />
-          <span class="absolute top-2.5 right-2.5 block h-2.5 w-2.5 rounded-full bg-brand-orange ring-2 ring-white dark:ring-vcawarm-950 animate-pulse"></span>
-        </button>
-        
         <!-- Profile Dropdown -->
         <div class="relative ml-2" ref="profileDropdownRef">
            <button 
@@ -61,8 +54,8 @@
                </div>
              </div>
              <div class="hidden md:block ml-3 text-left">
-                <p class="text-sm font-bold text-vcawarm-900 dark:text-vcawarm-50 leading-none">Administrator</p>
-                <p class="text-[11px] font-medium text-vcawarm-500 dark:text-vcawarm-400 mt-1">admin@portal.com</p>
+                <p class="text-sm font-bold text-vcawarm-900 dark:text-vcawarm-50 leading-none">{{ userFullName }}</p>
+                <p class="text-[11px] font-medium text-vcawarm-500 dark:text-vcawarm-400 mt-1">{{ userEmail }}</p>
              </div>
              <ChevronDown class="hidden md:block ml-3 h-4 w-4 text-vcawarm-400 transition-transform duration-300" :class="isProfileOpen ? 'rotate-180 text-brand-orange' : ''" />
            </button>
@@ -81,8 +74,8 @@
                class="origin-top-right absolute right-0 mt-3 w-56 rounded-2xl shadow-2xl py-2 bg-white dark:bg-vcawarm-900 border border-vcawarm-200 dark:border-vcawarm-800 focus:outline-none z-50 overflow-hidden"
              >
                <div class="px-5 py-4 border-b border-vcawarm-100 dark:border-vcawarm-800 md:hidden">
-                  <p class="text-sm font-bold text-vcawarm-900 dark:text-white">Administrator</p>
-                  <p class="text-xs text-vcawarm-500 dark:text-vcawarm-400 truncate mt-0.5">admin@portal.com</p>
+                  <p class="text-sm font-bold text-vcawarm-900 dark:text-white">{{ userFullName }}</p>
+                  <p class="text-xs text-vcawarm-500 dark:text-vcawarm-400 truncate mt-0.5">{{ userEmail }}</p>
                </div>
                
                <div class="py-1.5 px-2">
@@ -120,24 +113,51 @@ import { useRouter, useRoute } from 'vue-router';
 import { 
   Bell, 
   Search, 
-  ChevronDown, 
-  Menu,
-  ChevronRight,
-  User,
+  Menu, 
+  LogOut, 
+  User, 
   Settings,
-  LogOut
+  HelpCircle,
+  ChevronDown,
+  ChevronRight,
+  LayoutDashboard,
+  Megaphone
 } from 'lucide-vue-next';
+
+defineProps<{
+  isSidebarCollapsed: boolean;
+}>();
+
+defineEmits(['toggleMobileSidebar']);
+
 const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
 
 const isProfileOpen = ref(false);
+const isNotificationsOpen = ref(false);
 const profileDropdownRef = ref<HTMLElement | null>(null);
+
+const notifications = ref([
+  { id: 1, title: 'New Student Registered', time: '5m ago', icon: User, color: 'text-blue-500' },
+  { id: 2, title: 'Match Schedule Updated', time: '1h ago', icon: LayoutDashboard, color: 'text-brand-orange' },
+  { id: 3, title: 'Urgent Announcement', time: '3h ago', icon: Megaphone, color: 'text-red-500' }
+]);
 
 const userAvatar = computed(() => {
   // Placeholder for user avatar logic
   return null; 
 });
+
+const userFullName = computed(() => {
+    if (!authStore.user) return 'Loading...';
+    if (authStore.user.details?.first_name) {
+        return `${authStore.user.details.first_name} ${authStore.user.details.last_name || ''}`;
+    }
+    return 'Administrator';
+});
+
+const userEmail = computed(() => authStore.user?.email || 'admin@portal.com');
 
 const pageTitle = computed(() => {
   return (route.name as string) || 'Dashboard';

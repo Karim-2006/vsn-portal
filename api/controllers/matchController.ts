@@ -177,7 +177,7 @@ export const recordBall = async (req: Request, res: Response) => {
     }
 
     // 4. Validate Impossible Scores (Basic Sanity Check)
-    if (runs_scored > 6 || runs_scored === 5) {
+    if (runs_scored > 6) {
       return res.status(400).json({ success: false, error: `Invalid runs scored (${runs_scored} is not a standard score off bat)` });
     }
 

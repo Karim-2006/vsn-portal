@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import prisma from '../lib/prisma.js';
+import { parseDate } from '../utils/dateParser.js';
 
 export const markAttendance = async (req: Request, res: Response) => {
   try {
@@ -10,7 +11,7 @@ export const markAttendance = async (req: Request, res: Response) => {
       where: {
         student_id_attendance_date_session_type: {
           student_id: studentId,
-          attendance_date: new Date(date),
+          attendance_date: parseDate(date),
           session_type: sessionType || 'TRAINING'
         }
       },
@@ -22,7 +23,7 @@ export const markAttendance = async (req: Request, res: Response) => {
       },
       create: {
         student_id: studentId,
-        attendance_date: new Date(date),
+        attendance_date: parseDate(date),
         status,
         session_type: sessionType || 'TRAINING',
         remarks,
@@ -61,8 +62,8 @@ export const getAttendance = async (req: Request, res: Response) => {
     
     if (dateFrom || dateTo) {
       where.attendance_date = {};
-      if (dateFrom) where.attendance_date.gte = new Date(dateFrom as string);
-      if (dateTo) where.attendance_date.lte = new Date(dateTo as string);
+      if (dateFrom) where.attendance_date.gte = parseDate(dateFrom as string);
+      if (dateTo) where.attendance_date.lte = parseDate(dateTo as string);
     }
 
     const attendance = await prisma.attendance.findMany({
@@ -75,5 +76,66 @@ export const getAttendance = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error fetching attendance:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch attendance' });
+  }
+};
+
+export const searchStudentsForAttendance = async (req: Request, res: Response): Promise<void | Response> => {
+  try {
+    const { q, date, sessionType } = req.query as { q: string; date?: string; sessionType?: string };
+    
+    if (!q || q.length < 1) {
+      res.json({ success: true, data: [] });
+      return;
+    }
+
+    const searchTerm = q.toLowerCase();
+    const attendanceDate = parseDate(date);
+    const st = (sessionType as string) || 'TRAINING';
+
+    // Search students and include their attendance for the specific date/session
+    const students = await prisma.student.findMany({
+      where: {
+        OR: [
+          { first_name: { contains: searchTerm } },
+          { last_name: { contains: searchTerm } },
+        ],
+        is_active: true
+      },
+      take: 10,
+      select: {
+        id: true,
+        first_name: true,
+        last_name: true,
+        player_role: true,
+        photo_url: true,
+        attendances: {
+          where: {
+            attendance_date: attendanceDate,
+            session_type: st
+          },
+          select: {
+            status: true,
+            id: true
+          },
+          take: 1
+        }
+      }
+    });
+
+    const results = students.map(s => ({
+      id: s.id,
+      first_name: s.first_name,
+      last_name: s.last_name,
+      full_name: `${s.first_name} ${s.last_name}`,
+      player_role: s.player_role,
+      photo_url: s.photo_url,
+      attendance_status: s.attendances[0]?.status || null,
+      attendance_id: s.attendances[0]?.id || null
+    }));
+
+    res.json({ success: true, data: results });
+  } catch (error) {
+    console.error('Error searching students for attendance:', error);
+    res.status(500).json({ success: false, error: 'Failed to search students' });
   }
 };

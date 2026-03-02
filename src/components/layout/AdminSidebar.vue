@@ -107,7 +107,6 @@
 <script setup lang="ts">
 import { 
   LayoutDashboard, 
-  Upload, 
   FileText,
   Trophy,
   CalendarCheck,
@@ -131,7 +130,6 @@ const navigation = [
   { name: 'Matches', href: '/admin/matches', icon: Trophy },
   { name: 'Attendance', href: '/admin/attendance', icon: CalendarCheck },
   { name: 'Announcements', href: '/admin/announcements', icon: Megaphone },
-  { name: 'Import Data', href: '/admin/import', icon: Upload },
   { name: 'Reports', href: '/admin/reports', icon: FileText },
 ];
 </script>

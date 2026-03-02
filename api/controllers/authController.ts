@@ -86,3 +86,36 @@ export const login = async (req: Request, res: Response) => {
     res.status(500).json({ success: false, error: 'Login failed. Please try again later.' });
   }
 };
+
+export const me = async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, error: 'Not authenticated' });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.userId },
+      include: { student: true, admin: true }
+    });
+
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    const userData = {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      details: user.role === 'STUDENT' ? user.student : user.admin
+    };
+
+    res.json({ success: true, user: userData });
+  } catch (error: any) {
+    logger.error('Me endpoint error:', {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+    });
+    res.status(500).json({ success: false, error: 'Failed to fetch user' });
+  }
+};
