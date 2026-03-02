@@ -12,8 +12,10 @@ describe('Security Headers', () => {
   });
 
   it('should have CORS enabled', async () => {
-    const res = await request(app).get('/api/health');
-    expect(res.headers).toHaveProperty('access-control-allow-origin');
+    const res = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://localhost:3000');
+    expect(res.headers).toHaveProperty('access-control-allow-origin', 'http://localhost:3000');
   });
 });
 

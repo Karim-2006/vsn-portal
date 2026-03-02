@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans text-slate-800 dark:text-slate-200 flex flex-col">
     <!-- Navigation -->
-    <Navigation />
+    <Navigation :default-logo="route.meta.bannerLogo as string" />
 
     <!-- Banner -->
     <Banner 
@@ -42,62 +42,13 @@
       </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-sports-primary text-white pt-16 pb-8">
-      <div class="container mx-auto px-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-12">
-          <div class="col-span-1 md:col-span-1">
-             <div class="flex items-center space-x-3 mb-6">
-                <img 
-                  :src="vcaLogo" 
-                  alt="Venkat Cricket Academy Logo" 
-                  class="h-10 w-auto object-contain bg-white/10 rounded-full p-1"
-                />
-                <div class="flex flex-col">
-                  <span class="font-display font-bold text-lg tracking-wider leading-tight">VENKAT</span>
-                  <span class="font-display font-bold text-xs tracking-wider text-sports-accent">CRICKET ACADEMY</span>
-                </div>
-              </div>
-              <p class="text-gray-400 text-sm leading-relaxed">
-                Empowering athletes and teams with cutting-edge tools for performance tracking and event management.
-              </p>
-          </div>
-          <div>
-            <h4 class="text-lg font-display font-bold mb-6 text-white uppercase tracking-wider">Newsletter</h4>
-            <p class="text-gray-400 text-sm mb-4">Subscribe for the latest updates and highlights.</p>
-            <div class="flex">
-              <input type="email" placeholder="Your email" class="bg-slate-800 text-white px-4 py-2 rounded-l focus:outline-none focus:ring-1 focus:ring-sports-accent w-full" />
-              <Button 
-                variant="accent" 
-                class="!rounded-l-none !rounded-r !px-4 !py-2 !shadow-none" 
-                aria-label="Subscribe"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </Button>
-            </div>
-          </div>
-        </div>
-        <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p class="text-gray-500 text-sm">&copy; 2024 Sportive Platform. All rights reserved.</p>
-          <div class="flex space-x-6 mt-4 md:mt-0">
-            <a href="#" class="text-gray-500 hover:text-white transition-colors"><span class="sr-only">Facebook</span>FB</a>
-            <a href="#" class="text-gray-500 hover:text-white transition-colors"><span class="sr-only">Twitter</span>TW</a>
-            <a href="#" class="text-gray-500 hover:text-white transition-colors"><span class="sr-only">Instagram</span>IG</a>
-          </div>
-        </div>
-      </div>
-    </footer>
   </div>
 </template>
 
 <script setup lang="ts">
 import Navigation from './Navigation.vue';
 import Banner from './Banner.vue';
-import Button from '../ui/Button.vue';
 import { useRoute } from 'vue-router';
-import vcaLogo from '@/assets/vca-logo.png';
 
 const route = useRoute();
 </script>

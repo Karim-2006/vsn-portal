@@ -1,8 +1,8 @@
 ## 1. Product Overview
 
-A comprehensive web-based management system for cricket academies to streamline student registration, attendance tracking, performance monitoring, and administrative operations. This platform enables coaches and administrators to efficiently manage academy operations while providing students with personalized dashboards to track their progress and stay updated with academy announcements.
+A comprehensive web-based management system for sports academies to streamline student registration, attendance tracking, performance monitoring, and administrative operations. This platform enables coaches and administrators to efficiently manage academy operations while providing students with personalized dashboards to track their progress and stay updated with academy announcements.
 
-The portal solves the problem of manual academy management by digitizing student records, attendance, performance tracking, and communication between coaches and students, making cricket academy operations more efficient and data-driven.
+The portal solves the problem of manual academy management by digitizing student records, attendance, performance tracking, and communication between coaches and students, making academy operations more efficient and data-driven.
 
 ## 2. Core Features
 
@@ -15,7 +15,7 @@ The portal solves the problem of manual academy management by digitizing student
 
 ### 2.2 Feature Module
 
-The Cricket Academy Management Portal consists of the following main pages:
+The Academy Management Portal consists of the following main pages:
 
 1. **Login Page**: User authentication with role-based redirect
 2. **Student Registration Page**: Public registration form with photo upload

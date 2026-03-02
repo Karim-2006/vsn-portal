@@ -4,6 +4,7 @@ interface ApiResponse<T = any> {
   success: boolean;
   data?: T;
   error?: string;
+  [key: string]: any;
 }
 
 export function useApi() {
@@ -31,7 +32,13 @@ export function useApi() {
         return { success: false, error: 'Unauthorized' };
       }
 
-      const data = await response.json();
+      let data: any;
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        data = await response.text();
+      }
       
       // If the backend returns { success: true, data: ... } or similar structure
       // we can just return it. However, if the backend returns raw data, wrap it.

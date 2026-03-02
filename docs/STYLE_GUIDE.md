@@ -33,33 +33,37 @@
 ## 2. Component Library
 
 ### Buttons
-**Primary Button**
-- **Background**: Sports Accent
-- **Text**: White
-- **Hover**: Darker Orange
-- **Focus**: Ring offset + Accent Ring
+**Variants**
+- `primary`: Solid background (Sports Accent), white text.
+- `secondary`: White background, border, slate text.
+- `danger`: Red background, white text.
+- `outline`: Transparent background, primary border.
+- `ghost`: Transparent background, slate text.
+- `link`: Transparent background, primary text, underline on hover.
 
-**Secondary Button**
-- **Background**: Transparent / White
-- **Border**: Sports Primary (or White on dark bg)
-- **Text**: Sports Primary (or White)
-- **Hover**: Background opacity change
+**Sizes**
+- `sm`: Small (px-3 py-1.5)
+- `md`: Medium (px-4 py-2) - Default
+- `lg`: Large (px-6 py-3)
 
 ### Cards
-- **Background**: White (Light Mode) / Slate-800 (Dark Mode)
-- **Border**: Optional 1px border for definition
-- **Shadow**: `shadow-md` for elevation
-- **Padding**: `p-6` standard
+- **Structure**: Header, Content, Footer slots.
+- **Style**: White/Dark bg, rounded-xl, shadow-sm, border.
+- **StatsCard**: Specialized card for metrics with icons and trends.
+
+### Tables
+- **Style**: Striped rows (optional), hover effects, sticky header.
+- **Structure**: Column configuration prop, scoped slots for cells.
 
 ### Forms
-- **Inputs**: Rounded corners (`rounded-md`), `border-gray-300`, focus ring `ring-sports-accent`.
-- **Labels**: `text-sm`, `font-medium`, `text-gray-700`.
+- **Inputs**: Rounded corners (`rounded-md`), `border-slate-300`, focus ring `ring-primary-500`.
+- **Labels**: `text-sm`, `font-medium`, `text-slate-700`.
 - **Validation**: Error text in `text-red-600` below input.
 
 ### Modals
-- **Overlay**: `bg-gray-500 bg-opacity-75`
-- **Panel**: Centered, rounded, shadow-xl, `max-w-lg` standard width.
-- **Animation**: Ease-out enter, Ease-in leave.
+- **Overlay**: `bg-slate-900/80` backdrop blur.
+- **Panel**: Centered, rounded-xl, shadow-2xl.
+- **Animation**: Fade/Scale transition.
 
 ## 3. Layout & Spacing
 
@@ -72,9 +76,10 @@
   - `lg`: 1024px
   - `xl`: 1280px
 
-### Spacing Scale
-- Standard Tailwind spacing scale (4px increments).
-- Common margins/padding: `p-4`, `p-6`, `my-4`, `mb-6`.
+### Admin Layout
+- **Sidebar**: Fixed left, collapsible (256px -> 80px), dark theme.
+- **Header**: Sticky top, light/dark theme, user actions.
+- **Content**: Centered max-width container with padding.
 
 ## 4. Accessibility (WCAG 2.1 AA)
 

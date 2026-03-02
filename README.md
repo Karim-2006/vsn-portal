@@ -1,7 +1,9 @@
-Venkat Cricket Academy (VCA) Portal
+# Venkat Cricket Academy (VCA) Portal
 
 A comprehensive, full-stack management system designed for the Venkat Cricket Academy to streamline operations, track athlete performance, and manage administrative tasks efficiently.
+
 🚀 Features
+
 👑 Admin Portal
 
     Dashboard: Real-time overview of active students, attendance rates, and recent activities.
@@ -73,8 +75,8 @@ Installation
 
     npm run dev
 
-        Frontend: http://localhost:5173
-        Backend API: http://localhost:3001
+    *   **Frontend**: http://localhost:5173
+    *   **Backend API**: http://localhost:5789
 
 🔑 Default Admin Credentials
 
@@ -86,31 +88,3 @@ Use these credentials to log in to the Admin Dashboard: * Email: admin@domain.co
 
 ├── api/                 # Backend Express Application
 │   ├── controllers/     # Request handlers
-│   ├── middleware/      # Auth, Logging, Error handling
-│   ├── routes/          # API Route definitions
-│   ├── schemas/         # Zod validation schemas
-│   └── server.ts        # Entry point
-├── prisma/              # Database Schema & Migrations
-├── src/                 # Frontend Vue Application
-│   ├── components/      # Reusable UI components
-│   ├── composables/     # Shared logic (Hooks)
-│   ├── pages/           # Application Views/Routes
-│   ├── stores/          # Pinia State Stores
-│   └── utils/           # Helper functions
-└── ...config files
-
-📜 Scripts
-Command 	Description
-npm run dev 	Starts frontend (Vite) and backend (Nodemon) in development mode.
-npm run build 	Builds the frontend for production and compiles backend TypeScript.
-npm run preview 	Preview the production build locally.
-npm run lint 	Run ESLint to check for code quality issues.
-npm run db:backup 	Creates a timestamped backup of the SQLite database.
-🔒 Security
-
-This project adheres to strict security practices: * Input Validation: All API inputs are validated against strict schemas. * Rate Limiting: APIs are rate-limited to prevent abuse. * Error Handling: Operational errors are handled gracefully without leaking stack traces to the client in production.
-
-For more details, see SECURITY.md.
-📄 License
-
-Private Property of Venkat Cricket Academy. All Rights Reserved.

@@ -1,0 +1,12 @@
+import morgan, {} from 'morgan';
+import logger from '../lib/logger.js';
+const stream = {
+    write: (message) => logger.http(message.trim()),
+};
+const skip = () => {
+    const env = process.env.NODE_ENV || 'development';
+    // Don't skip in production to ensure we have logs for all requests
+    return false;
+};
+const morganMiddleware = morgan(':method :url :status :res[content-length] - :response-time ms', { stream, skip });
+export default morganMiddleware;
