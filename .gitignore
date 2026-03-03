@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .vite
 api/generated
+prisma/*.db
+prisma/*.db-journal
+.env
