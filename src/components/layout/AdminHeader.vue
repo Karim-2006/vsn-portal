@@ -15,12 +15,12 @@
         <!-- Breadcrumbs / Page Title -->
         <div class="flex flex-col justify-center">
           <h2 class="text-xl font-bold text-vcawarm-900 dark:text-white leading-tight tracking-tight">
-            {{ pageTitle }}
+            {{ formattedPageTitle }}
           </h2>
           <nav class="hidden sm:flex items-center space-x-2 text-xs font-medium text-vcawarm-500 dark:text-vcawarm-400 mt-1">
             <span class="hover:text-brand-orange cursor-pointer transition-colors">Admin</span>
             <ChevronRight class="h-3 w-3 text-vcawarm-300" />
-            <span class="capitalize text-vcawarm-400">{{ pageTitle.toLowerCase() }}</span>
+            <span class="text-vcawarm-400">{{ formattedPageTitle }}</span>
           </nav>
         </div>
       </div>
@@ -37,6 +37,54 @@
              placeholder="Search dashboard..." 
              class="block pl-10 pr-4 py-2 border border-vcawarm-200 dark:border-vcawarm-700 rounded-xl leading-5 bg-vcawarm-50 dark:bg-vcawarm-900 text-vcawarm-900 dark:text-vcawarm-100 placeholder-vcawarm-400 focus:outline-none focus:bg-white dark:focus:bg-vcawarm-800 focus:ring-2 focus:ring-brand-yellow/30 focus:border-brand-yellow sm:text-sm transition-all duration-300 w-64 lg:w-80"
            />
+        </div>
+
+        <!-- Notifications -->
+        <div class="relative" ref="notificationDropdownRef">
+          <button 
+            @click="isNotificationsOpen = !isNotificationsOpen"
+            class="p-2.5 rounded-xl text-vcawarm-500 hover:text-brand-orange hover:bg-vcawarm-100 dark:hover:bg-vcawarm-800 transition-all duration-300 relative group"
+            :class="isNotificationsOpen ? 'bg-vcawarm-100 dark:bg-vcawarm-800 text-brand-orange' : ''"
+          >
+            <Bell class="h-6 w-6 transition-transform group-hover:scale-110" />
+            <span class="absolute top-2 right-2.5 block h-2.5 w-2.5 rounded-full bg-brand-orange ring-2 ring-white dark:ring-vcawarm-900 shadow-sm animate-pulse"></span>
+          </button>
+
+          <!-- Notification Dropdown -->
+          <transition
+            enter-active-class="transition ease-out duration-200"
+            enter-from-class="transform opacity-0 scale-95 translate-y-2"
+            enter-to-class="transform opacity-100 scale-100 translate-y-0"
+            leave-active-class="transition ease-in duration-150"
+            leave-from-class="transform opacity-100 scale-100 translate-y-0"
+            leave-to-class="transform opacity-0 scale-95 translate-y-2"
+          >
+            <div 
+              v-if="isNotificationsOpen" 
+              class="origin-top-right absolute right-0 mt-3 w-80 rounded-2xl shadow-2xl bg-white dark:bg-vcawarm-900 border border-vcawarm-200 dark:border-vcawarm-800 focus:outline-none z-50 overflow-hidden"
+            >
+              <div class="px-5 py-4 border-b border-vcawarm-100 dark:border-vcawarm-800 flex items-center justify-between bg-vcawarm-50/50 dark:bg-vcawarm-800/50">
+                <h3 class="text-sm font-black text-vcawarm-900 dark:text-white uppercase tracking-wider">Notifications</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-orange text-white">3 NEW</span>
+              </div>
+              <div class="max-h-[400px] overflow-y-auto custom-scrollbar">
+                <div v-for="notif in notifications" :key="notif.id" class="px-5 py-4 hover:bg-vcawarm-50 dark:hover:bg-vcawarm-800 border-b border-vcawarm-50 dark:border-vcawarm-800/50 transition-colors cursor-pointer group">
+                  <div class="flex items-start">
+                    <div class="p-2 rounded-xl bg-vcawarm-100 dark:bg-vcawarm-800 group-hover:bg-white dark:group-hover:bg-vcawarm-700 transition-colors">
+                      <component :is="notif.icon" class="h-5 w-5" :class="notif.color" />
+                    </div>
+                    <div class="ml-4 flex-1">
+                      <p class="text-sm font-bold text-vcawarm-900 dark:text-vcawarm-50 leading-snug">{{ notif.title }}</p>
+                      <p class="text-xs font-medium text-vcawarm-500 dark:text-vcawarm-400 mt-1">{{ notif.time }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="p-3 text-center border-t border-vcawarm-100 dark:border-vcawarm-800">
+                <button class="text-xs font-black text-brand-orange hover:text-brand-yellow transition-colors uppercase tracking-widest">View All Notifications</button>
+              </div>
+            </div>
+          </transition>
         </div>
 
         <!-- Profile Dropdown -->
@@ -137,6 +185,7 @@ const route = useRoute();
 const isProfileOpen = ref(false);
 const isNotificationsOpen = ref(false);
 const profileDropdownRef = ref<HTMLElement | null>(null);
+const notificationDropdownRef = ref<HTMLElement | null>(null);
 
 const notifications = ref([
   { id: 1, title: 'New Student Registered', time: '5m ago', icon: User, color: 'text-blue-500' },
@@ -163,16 +212,29 @@ const pageTitle = computed(() => {
   return (route.name as string) || 'Dashboard';
 });
 
+const formattedPageTitle = computed(() => {
+    const title = pageTitle.value;
+    // Keep it as is if it's already mixed case or capitalized
+    if (/[A-Z]/.test(title) && title !== title.toUpperCase()) {
+        return title;
+    }
+    // Otherwise capitalize first letter of each word
+    return title.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
+});
+
 const logout = () => {
   isProfileOpen.value = false;
   authStore.logout();
   router.push('/login');
 };
 
-// Close dropdown when clicking outside
+// Close dropdowns when clicking outside
 const handleClickOutside = (event: MouseEvent) => {
   if (profileDropdownRef.value && !profileDropdownRef.value.contains(event.target as Node)) {
     isProfileOpen.value = false;
+  }
+  if (notificationDropdownRef.value && !notificationDropdownRef.value.contains(event.target as Node)) {
+    isNotificationsOpen.value = false;
   }
 };
 

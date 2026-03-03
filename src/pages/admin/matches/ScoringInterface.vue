@@ -47,8 +47,8 @@
               <!-- Runs -->
               <div class="col-span-6">
                 <label class="block text-sm font-medium text-gray-700">Runs Scored (off bat)</label>
-                <div class="mt-2 flex space-x-2">
-                    <button type="button" v-for="run in [0, 1, 2, 3, 4, 6]" :key="run"
+                <div class="mt-2 flex flex-wrap gap-2">
+                    <button type="button" v-for="run in [0, 1, 2, 3, 4, 5, 6]" :key="run"
                         @click="form.runs_scored = run"
                         :disabled="isRunsDisabled"
                         :class="[

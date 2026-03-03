@@ -141,7 +141,7 @@
                     <tr v-else-if="filteredStudents.length === 0">
                         <td colspan="6" class="px-6 py-10 text-center text-sm text-gray-500">No students found matching your criteria.</td>
                     </tr>
-                    <tr v-for="student in filteredStudents" :key="student.id" class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <tr v-for="student in filteredStudents" :key="student.id" :id="`student-${student.id}`" class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="flex items-center">
                                 <div class="flex-shrink-0 h-10 w-10">
@@ -287,21 +287,6 @@ const sessionType = ref('TRAINING');
 const searchQuery = ref('');
 const filterStatus = ref('ALL');
 const searchTimeout = ref<any>(null);
-
-// Click outside directive implementation
-const vClickOutside = {
-    mounted(el: any, binding: any) {
-        el.clickOutsideEvent = (event: any) => {
-            if (!(el === event.target || el.contains(event.target))) {
-                binding.value(event);
-            }
-        };
-        document.addEventListener('click', el.clickOutsideEvent);
-    },
-    unmounted(el: any) {
-        document.removeEventListener('click', el.clickOutsideEvent);
-    },
-};
 
 // Handle search input with debounce
 const handleSearchInput = () => {
@@ -456,24 +441,30 @@ const fetchAttendance = async () => {
 const saveAll = async () => {
     isSaving.value = true;
     try {
-        // Only save records that have a status
-        const updates = Object.entries(attendanceMap.value)
+        const records = Object.entries(attendanceMap.value)
             .filter(([_, record]) => record.status)
-            .map(([studentId, record]) => {
-                return api.post('/attendance', {
-                    studentId,
-                    date: selectedDate.value,
-                    sessionType: sessionType.value,
-                    status: record.status,
-                    remarks: record.remarks,
-                    checkInTime: record.check_in_time, // Note: backend expects camelCase if we send raw, but we are using api wrapper. Let's ensure payload matches controller
-                });
-            });
+            .map(([studentId, record]) => ({
+                studentId,
+                date: selectedDate.value,
+                sessionType: sessionType.value,
+                status: record.status,
+                remarks: record.remarks,
+                checkInTime: record.check_in_time,
+                checkOutTime: record.check_out_time
+            }));
             
-        await Promise.all(updates);
-        // Refresh to get clean state
-        await fetchAttendance();
-        alert('Attendance saved successfully');
+        if (records.length === 0) {
+            alert('No changes to save');
+            return;
+        }
+
+        const res = await api.post('/attendance/bulk', { records });
+        if (res.success) {
+            await fetchAttendance();
+            alert('Attendance saved successfully');
+        } else {
+            alert('Failed to save attendance: ' + res.error);
+        }
     } catch (e) {
         console.error('Failed to save', e);
         alert('Failed to save attendance');

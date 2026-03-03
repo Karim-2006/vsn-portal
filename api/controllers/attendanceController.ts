@@ -139,3 +139,59 @@ export const searchStudentsForAttendance = async (req: Request, res: Response): 
     res.status(500).json({ success: false, error: 'Failed to search students' });
   }
 };
+
+export const bulkMarkAttendance = async (req: Request, res: Response) => {
+  try {
+    const { records } = req.body as { records: any[] };
+    
+    if (!Array.isArray(records)) {
+      return res.status(400).json({ success: false, error: 'Invalid records format' });
+    }
+
+    const results = await prisma.$transaction(
+      records.map(record => {
+        return prisma.attendance.upsert({
+          where: {
+            student_id_attendance_date_session_type: {
+              student_id: record.studentId,
+              attendance_date: parseDate(record.date),
+              session_type: record.sessionType || 'TRAINING'
+            }
+          },
+          update: { 
+            status: record.status,
+            remarks: record.remarks,
+            check_in_time: record.checkInTime ? new Date(record.checkInTime) : undefined,
+            check_out_time: record.checkOutTime ? new Date(record.checkOutTime) : undefined
+          },
+          create: {
+            student_id: record.studentId,
+            attendance_date: parseDate(record.date),
+            status: record.status,
+            session_type: record.sessionType || 'TRAINING',
+            remarks: record.remarks,
+            check_in_time: record.checkInTime ? new Date(record.checkInTime) : undefined,
+            check_out_time: record.checkOutTime ? new Date(record.checkOutTime) : undefined
+          }
+        });
+      })
+    );
+
+    if (req.user) {
+      await prisma.auditLog.create({
+        data: {
+          action: 'BULK_MARK_ATTENDANCE',
+          entity: 'Attendance',
+          entityId: 'multiple',
+          details: JSON.stringify({ count: records.length }),
+          performedBy: req.user.userId
+        }
+      });
+    }
+
+    res.json({ success: true, count: results.length });
+  } catch (error) {
+    console.error('Error bulk marking attendance:', error);
+    res.status(500).json({ success: false, error: 'Failed to save bulk attendance' });
+  }
+};
