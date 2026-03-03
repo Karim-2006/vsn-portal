@@ -76,18 +76,20 @@ app.get('/health', (_req, res) => {
 })
 
 // Rate Limiting
+const isDev = process.env.NODE_ENV !== 'production';
+
 const limiter = rateLimit({
 	windowMs: 15 * 60 * 1000, // 15 minutes
-	limit: 100, // Limit each IP to 100 requests per `window` (here, per 15 minutes).
-	standardHeaders: 'draft-7', // draft-6: `RateLimit-*` headers; draft-7: combined `RateLimit` header
-	legacyHeaders: false, // Disable the `X-RateLimit-*` headers.
+	limit: isDev ? 1000 : 100, // Increased for development
+	standardHeaders: 'draft-7',
+	legacyHeaders: false,
 })
 app.use(limiter)
 
 const authLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  limit: 10, // Limit each IP to 10 login requests per hour
-  message: 'Too many login attempts, please try again after an hour',
+  windowMs: isDev ? 1 * 60 * 1000 : 60 * 60 * 1000, // 1 minute for dev, 1 hour for prod
+  limit: isDev ? 100 : 10, // 100 for dev, 10 for prod
+  message: 'Too many login attempts, please try again later',
   standardHeaders: 'draft-7',
   legacyHeaders: false,
 });
